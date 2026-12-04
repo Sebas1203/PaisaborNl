@@ -14,7 +14,7 @@
     "@fontsource-variable/work-sans": "^5.3.0",
     "@tailwindcss/postcss": "^4.3.3",
     "material-symbols": "^0.48.3",
-    "next": "^16.4.3",
+    "next": "^16.4.6",
     "react": "^19.0.1",
     "react-dom": "^19.0.1"
   },

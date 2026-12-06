@@ -1,0 +1,4 @@
+# Finales de línea. Con core.autocrlf=true (habitual en Windows) Git convierte LF a CRLF en la copia
+# de trabajo; estos tipos de archivo deben quedarse siempre en LF, en cualquier sistema.
+*.sql text eol=lf
+*.sh  text eol=lf

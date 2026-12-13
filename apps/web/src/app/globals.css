@@ -88,13 +88,14 @@
 }
 
 /* Iconos: fuente del paquete material-symbols (sin Google Fonts). La clase va en la capa base
-   para que utilidades como text-sm puedan cambiar su tamaño, igual que en el diseño. */
+   para que utilidades como text-sm puedan cambiar su tamaño, igual que en el diseño.
+   La ruta sube hasta el node_modules de la raíz del monorepo (npm workspaces instala ahí). */
 @font-face {
   font-family: 'Material Symbols Outlined';
   font-style: normal;
   font-weight: 100 700;
   font-display: block;
-  src: url('../../node_modules/material-symbols/material-symbols-outlined.woff2') format('woff2');
+  src: url('../../../../node_modules/material-symbols/material-symbols-outlined.woff2') format('woff2');
 }
 
 @layer base {

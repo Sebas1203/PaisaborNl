@@ -1,0 +1,20 @@
+{
+  "name": "paisabor",
+  "private": true,
+  "description": "Monorepo de Paisabor: tienda web (apps/web), API (apps/api) y paquetes compartidos.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:web": "npm run dev -w @paisabor/web",
+    "dev:api": "npm run build -w @paisabor/shared && npm run dev -w @paisabor/api",
+    "build:web": "npm run build -w @paisabor/web",
+    "build:api": "npm run build -w @paisabor/shared && npm run build -w @paisabor/api",
+    "lint": "npm run build -w @paisabor/shared && npm run lint --workspaces --if-present",
+    "test:db": "supabase test db"
+  }
+}

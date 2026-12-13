@@ -1,5 +1,5 @@
 // PRODUCTOS DE PAISABOR: fritos, empanadas y bebidas.
-// Precios en EUR con BTW incluido. Fotos en frontend/public/images/productos/<id>.jpg
+// Precios en EUR con BTW incluido. Fotos en apps/web/public/images/productos/<id>.jpg
 // Pendiente de confirmar con Diana: descripción, ingredientes y alérgenos, y el BTW de cada categoría.
 
 import { BTW_ALIMENTOS } from "./menu";

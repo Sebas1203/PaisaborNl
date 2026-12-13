@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Convierte las pantallas de Stitch (docs/diseno-stitch/pantallas/*/code.html) en páginas de Next.js.
 //
-// Uso (desde frontend/):
+// Uso (desde apps/web/):
 //   node scripts/stitch-to-next.mjs              convierte las pantallas que aún no existen
 //   node scripts/stitch-to-next.mjs --force      sobrescribe también las existentes (pierde retoques manuales)
 //   node scripts/stitch-to-next.mjs carrito ...  solo las pantallas cuyo nombre contiene ese texto
@@ -24,7 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const FRONTEND = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PANTALLAS = path.resolve(FRONTEND, '../docs/diseno-stitch/pantallas');
+const PANTALLAS = path.resolve(FRONTEND, '../../docs/diseno-stitch/pantallas');
 const APP = path.join(FRONTEND, 'src/app');
 
 const PEDIDO_DEMO = '/cuenta/pedidos/PSB-2025-4892';

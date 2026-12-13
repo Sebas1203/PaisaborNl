@@ -1,5 +1,5 @@
 // Modo demo: cuentas de prueba para enseñar la app sin backend. Solo se activan con
-// NEXT_PUBLIC_DEMO_MODE=true y las credenciales vienen de frontend/.env.local (ver
+// NEXT_PUBLIC_DEMO_MODE=true y las credenciales vienen de apps/web/.env.local (ver
 // .env.local.example). Son cuentas ficticias de la demo, nunca contraseñas reales.
 
 export const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';

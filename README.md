@@ -4,12 +4,21 @@ Tienda gourmet y restaurante de cocina tradicional colombiana: despensa artesana
 
 ## Estructura del repositorio
 
+Monorepo con npm workspaces (un solo `package-lock.json` en la raíz).
+
 ```
 .
-├── frontend/   # App web en Next.js (App Router) + React + TypeScript + Tailwind CSS v4
-├── backend/    # Supabase: migraciones, seed y Edge Functions (pagos con Mollie)
-└── docs/       # Documentación del proyecto
+├── apps/
+│   ├── web/          # Tienda en Next.js (App Router) + React + TypeScript + Tailwind CSS v4
+│   └── api/          # API en Fastify + TypeScript: valida y llama a las funciones SQL, pagos (Mollie) y correos (Resend)
+├── packages/
+│   ├── shared/       # Tipos y códigos compartidos por web y api (estados, tipos de entrega...)
+│   └── config/       # Configuración de TypeScript común
+├── supabase/         # Migraciones, seed.sql y pruebas pgTAP (supabase/tests)
+└── docs/             # Documentación (copias de seguridad, demo...)
 ```
+
+Cada app tiene su `Dockerfile` (contexto = raíz del repositorio) y su `.env.example`.
 
 ### Rutas del frontend
 
@@ -21,22 +30,28 @@ Tienda gourmet y restaurante de cocina tradicional colombiana: despensa artesana
 | `/admin`            | Perfil del administrador  |
 | `/admin/inventario` | Inventario                |
 
-## Cómo correr el frontend
+## Cómo trabajar en local
 
-Requisitos: Node.js.
+Requisitos: Node.js 22 o superior; para la base y la API, Docker y la CLI de Supabase.
+
+Todo se ejecuta desde la raíz del repositorio:
 
 ```bash
-cd frontend
-npm install
-npm run dev
+npm install          # instala las dependencias de todas las apps y paquetes
+npm run dev:web      # tienda en http://localhost:3000
+supabase start       # base de datos local (migraciones + seed.sql)
+npm run dev:api      # API en http://localhost:4000 (necesita apps/api/.env)
 ```
 
-La app queda en http://localhost:3000.
+Otros comandos:
 
-Otros comandos, también desde `frontend/`:
+- `npm run build:web` / `npm run build:api`: builds de producción
+- `npm run lint`: revisión de tipos de todo el monorepo
+- `npm run test:db`: pruebas pgTAP de la base (`supabase test db`)
 
-- `npm run build`: build de producción
-- `npm run start`: sirve el build de producción
-- `npm run lint`: revisión de tipos con `tsc --noEmit`
+Variables de entorno: `apps/web/.env.example` (solo `NEXT_PUBLIC_`, nunca secretos) y `apps/api/.env.example` (las claves de Supabase, Mollie y Resend; en producción se ponen en Coolify).
 
-Las variables de entorno del frontend están documentadas en `frontend/.env.example`. Solo se admiten variables `NEXT_PUBLIC_`; las claves secretas van en el backend (ver `backend/README.md`).
+## Despliegue
+
+- **Vercel** (tienda): Root Directory `apps/web`.
+- **Coolify** (tienda y API): Build Pack `Dockerfile`, Base Directory `/` y Dockerfile Location `/apps/web/Dockerfile` o `/apps/api/Dockerfile`.

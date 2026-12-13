@@ -1,0 +1,36 @@
+{
+  "name": "@paisabor/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "API de Paisabor (Fastify + TypeScript): valida y llama a las funciones SQL de Supabase, pagos con Mollie y correos con Resend.",
+  "type": "module",
+  "main": "./dist/server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file=.env src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "lint": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@fastify/formbody": "^9.0.2",
+    "@fastify/rate-limit": "^11.3.0",
+    "@paisabor/shared": "*",
+    "@supabase/supabase-js": "^2.120.0",
+    "fastify": "^5.12.9",
+    "mollie-api-typescript": "^1.13.3",
+    "pg": "^8.23.1",
+    "resend": "^6.44.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@paisabor/config": "*",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.3"
+  }
+}

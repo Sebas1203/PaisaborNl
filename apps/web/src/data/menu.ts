@@ -1,5 +1,5 @@
 // MENÚ DE PAISABOR.
-// Precios en EUR con BTW incluido. Fotos en frontend/public/images/menu/<id>.jpg
+// Precios en EUR con BTW incluido. Fotos en apps/web/public/images/menu/<id>.jpg
 // Los especiales de fin de semana (bajoReserva) vienen de la publicación de Paisabor: sábado y domingo.
 // Pendiente de confirmar con Diana: descripción, ingredientes y alérgenos de cada plato.
 

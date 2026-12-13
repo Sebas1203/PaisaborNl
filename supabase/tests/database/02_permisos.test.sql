@@ -3,11 +3,11 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(10);
 
-select is((select array_agg(p.proname::text collate "C" order by 1) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+select is((select array_agg(p.proname::text collate "C" order by p.proname::text collate "C") from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')),
   array['es_admin', 'mi_info_usuario_id'] collate "C", 'anon solo ejecuta es_admin y mi_info_usuario_id');
 
-select is((select array_agg(p.proname::text collate "C" order by 1) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+select is((select array_agg(p.proname::text collate "C" order by p.proname::text collate "C") from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute')),
   array['es_admin', 'mi_info_usuario_id'] collate "C", 'authenticated solo ejecuta es_admin y mi_info_usuario_id');
 

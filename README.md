@@ -53,5 +53,11 @@ Variables de entorno: `apps/web/.env.example` (solo `NEXT_PUBLIC_`, nunca secret
 
 ## Despliegue
 
-- **Vercel** (tienda): Root Directory `apps/web`.
-- **Coolify** (tienda y API): Build Pack `Dockerfile`, Base Directory `/` y Dockerfile Location `/apps/web/Dockerfile` o `/apps/api/Dockerfile`.
+Se despliega en **Coolify** (Hetzner), una aplicación por app:
+
+| App | Build Pack | Base Directory | Dockerfile Location | Puerto | Health check |
+|---|---|---|---|---|---|
+| Tienda | Dockerfile | `/` | `/apps/web/Dockerfile` | 3000 | `/` |
+| API | Dockerfile | `/` | `/apps/api/Dockerfile` | 4000 | `/health` |
+
+Las variables `NEXT_PUBLIC_` de la tienda se marcan como variables de build; las de la API (ver `apps/api/.env.example`) se ponen como variables normales. El antiguo despliegue de Vercel apunta a `frontend/` y queda congelado en su último build.

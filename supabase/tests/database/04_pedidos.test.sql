@@ -2,7 +2,7 @@
 -- Las funciones se llaman como lo hará apps/api (rol con EXECUTE y la sesión del cliente en los claims).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(39);
+select plan(43);
 
 create function pg_temp.usuario(p_id uuid, p_email text) returns void
 language sql as $$
@@ -127,18 +127,30 @@ select is(public.obtener_pedido_publico((select codigo from r1), 'otra@example.c
   'con otro correo la consulta pública no devuelve nada');
 reset role;
 
--- ── Pendiente de decisión (reglas de negocio que la base aún no cumple) ──────
-select todo('crear_pedido guarda el correo tal cual; obtener_pedido_publico lo compara en minúsculas', 1);
+-- ── Correo en minúsculas ──────────────────────────────────────────────────────
 select pg_temp.como('00000000-0000-0000-0000-0000000000c1');
 create temp table p4 as select * from public.crear_pedido('[{"tipo": "producto", "slug": "agua", "cantidad": 1}]',
   'recoger', null, null, null, 'Cliente.Uno@Example.COM');
 select isnt(public.obtener_pedido_publico((select codigo from p4), 'cliente.uno@example.com'), null::jsonb,
   'un pedido hecho con el correo en mayúsculas se encuentra en la consulta pública');
 
-select todo('crear_pedido exige sesión (auth.uid()); la regla de negocio es compra sin cuenta', 1);
+-- ── Compra sin cuenta (invitado) ──────────────────────────────────────────────
 select pg_temp.como(null);
-select lives_ok($$ select public.crear_pedido('[{"tipo": "producto", "slug": "agua", "cantidad": 1}]', 'recoger',
-  null, 'Invitado Prueba', null, 'invitado@example.com') $$, 'un invitado (sin cuenta) puede hacer un pedido');
+select lives_ok($$ create temp table p5 as select * from public.crear_pedido(
+  '[{"tipo": "producto", "slug": "agua", "cantidad": 1}]', 'domicilio',
+  null, 'Invitado Prueba', null, ' Invitado@Example.com ', 'Calle de prueba 2', '1013 CD', 'Ámsterdam') $$,
+  'un invitado (sin cuenta) puede hacer un pedido');
+select ok((select id_info_usuario is null and email_contacto = 'invitado@example.com' and total = subtotal + 10
+             and codigo ~ '^PB-[0-9]{4}-' from p5)
+          and (select id_usuario is null from public.pedido_historial where id_pedido = (select id_pedido from p5)),
+  'el pedido del invitado queda sin cliente, con el correo en minúsculas, envío y código PB');
+select throws_ok($$ select public.crear_pedido('[{"tipo": "producto", "slug": "agua", "cantidad": 1}]', 'recoger',
+  null, 'Invitado Prueba') $$, 'P0001', 'Faltan el nombre o el correo de contacto', 'un invitado sin correo: rechazado');
+select throws_ok($$ select public.crear_pedido('[{"tipo": "producto", "slug": "agua", "cantidad": 1}]', 'recoger',
+  null, null, null, 'invitado@example.com') $$, 'P0001', 'Faltan el nombre o el correo de contacto',
+  'un invitado sin nombre: rechazado');
+select throws_ok($$ select public.crear_pedido('[{"tipo": "producto", "slug": "agua", "cantidad": 1}]', 'recoger',
+  null, 'Invitado Prueba', null, 'correo-malo') $$, 'P0001', 'El correo no es válido', 'un correo inválido: rechazado');
 
 select * from finish();
 rollback;

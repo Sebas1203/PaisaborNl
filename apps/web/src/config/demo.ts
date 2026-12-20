@@ -1,8 +1,10 @@
 // Modo demo: cuentas de prueba para enseñar la app sin backend. Solo se activan con
 // NEXT_PUBLIC_DEMO_MODE=true y las credenciales vienen de apps/web/.env.local (ver
 // .env.local.example). Son cuentas ficticias de la demo, nunca contraseñas reales.
+// Con el login real de Supabase activo, el modo demo se apaga solo: esas cuentas no existen allí.
+import { SUPABASE_ACTIVO } from './supabase';
 
-export const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
+export const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && !SUPABASE_ACTIVO;
 
 export interface CuentaDemo {
   email: string;

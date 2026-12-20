@@ -20,6 +20,8 @@ RUN npm ci -w @paisabor/web --no-audit --no-fund
 #    por eso llegan como ARG (en Coolify: variables marcadas como de build). Nunca van secretos aquí.
 FROM deps AS build
 ARG NEXT_PUBLIC_SITE_URL
+ARG NEXT_PUBLIC_SUPABASE_URL
+ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
 ARG NEXT_PUBLIC_PROTOTIPO=true
 ARG NEXT_PUBLIC_FEEDBACK_URL
 ARG NEXT_PUBLIC_DEMO_MODE

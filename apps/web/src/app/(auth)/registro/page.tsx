@@ -11,7 +11,7 @@ import { AvisoError } from '@/components/ui/Estados';
 import { leerPedidoCreado } from '@/features/orders/PedidoCreado';
 import { destinoSeguro } from '@/lib/navegacion';
 import { useAuth } from '@/providers/AuthProvider';
-import { mensajeDeError } from '@/services';
+import { ConfirmacionPendiente, mensajeDeError } from '@/services';
 import { validarEmail, validarNombre, validarPassword, validarTelefono } from '@/services/auth';
 
 const ESTILOS =
@@ -44,6 +44,7 @@ function RegistroForm() {
   const [terminos, setTerminos] = useState(false);
   const [errores, setErrores] = useState<Partial<Record<Campo, string | null>>>({});
   const [error, setError] = useState<string | null>(null);
+  const [pendiente, setPendiente] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
   const cambiar = (campo: keyof typeof datos) => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -68,9 +69,28 @@ function RegistroForm() {
       router.replace(destinoSeguro(next, '/catalogo'));
       router.refresh();
     } catch (err) {
-      setError(mensajeDeError(err));
+      if (err instanceof ConfirmacionPendiente) setPendiente(err.message);
+      else setError(mensajeDeError(err));
       setEnviando(false);
     }
+  }
+
+  // Cuenta creada, falta confirmar el correo (login real con "Confirm email" activado)
+  if (pendiente) {
+    return (
+      <div role="status" className="p-5 rounded-lg bg-surface-container-low text-left">
+        <div className="flex items-start gap-3">
+          <span className="material-symbols-outlined text-secondary text-xl flex-shrink-0 mt-0.5">mark_email_read</span>
+          <div className="space-y-2">
+            <p className="font-headline text-sm font-semibold text-primary">Revisa tu correo</p>
+            <p className="font-body text-sm text-on-surface-variant leading-relaxed">{pendiente}</p>
+            <Link href="/login" className="inline-block text-sm font-semibold text-secondary hover:text-primary transition-colors">
+              Ir a iniciar sesión
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const input = (campo: keyof typeof datos, props: React.InputHTMLAttributes<HTMLInputElement>) => (

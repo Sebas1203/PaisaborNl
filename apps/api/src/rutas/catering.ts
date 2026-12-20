@@ -1,5 +1,6 @@
 // Reservas de catering: no necesitan cuenta. Si hay sesión, la reserva queda asociada al cliente.
-import { TIPOS_ENTREGA } from '@paisabor/shared';
+// Al crearla se envían dos correos: acuse al cliente y aviso al negocio (EMAIL_AVISOS).
+import { TIPOS_ENTREGA, type TipoEntrega } from '@paisabor/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { Contexto } from '../app.js';
@@ -19,12 +20,96 @@ const EsquemaReserva = z.object({
   tipo_entrega: z.enum(TIPOS_ENTREGA).default('domicilio'),
 });
 
+type DatosReserva = z.infer<typeof EsquemaReserva>;
+
+interface ReservaCreada {
+  id_pedido: string;
+  codigo: string;
+  subtotal: string;
+  total: string;
+  hay_precio_estimado: boolean;
+}
+
+interface LineaReserva {
+  nombre: string;
+  cantidad: number;
+  precio_unitario: string;
+  precio_estimado: boolean;
+}
+
+// ── Texto de los correos ─────────────────────────────────────────────────────
+
+const ZONA = 'Europe/Amsterdam';
+const euros = (valor: string | number) =>
+  new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(Number(valor));
+const fechaLarga = (iso: string) =>
+  new Intl.DateTimeFormat('es-ES', { dateStyle: 'full', timeStyle: 'short', timeZone: ZONA }).format(new Date(iso));
+const ENTREGA: Record<TipoEntrega, string> = { domicilio: 'Entrega en el lugar del evento', recoger: 'Recogida en tienda' };
+
+function resumen(d: DatosReserva, reserva: ReservaCreada, lineas: LineaReserva[]): string {
+  const platos = lineas
+    .map((l) => `  - ${l.cantidad} × ${l.nombre} (${euros(l.precio_unitario)} c/u${l.precio_estimado ? ', precio provisional' : ''})`)
+    .join('\n');
+  return [
+    `Código: ${reserva.codigo}`,
+    `Evento: ${d.tipo_evento}, ${d.numero_personas} ${d.numero_personas === 1 ? 'persona' : 'personas'}`,
+    `Fecha: ${fechaLarga(d.fecha_evento)}`,
+    `Lugar: ${d.ubicacion_evento}`,
+    `Entrega: ${ENTREGA[d.tipo_entrega]}`,
+    '',
+    'Platos:',
+    platos,
+    '',
+    `Total${reserva.hay_precio_estimado ? ' estimado' : ''}: ${euros(reserva.total)} (IVA incluido)`,
+  ].join('\n');
+}
+
+function correoCliente(d: DatosReserva, reserva: ReservaCreada, lineas: LineaReserva[]) {
+  return {
+    asunto: `Hemos recibido tu solicitud de catering ${reserva.codigo}`,
+    texto: [
+      `Hola ${d.nombre}:`,
+      '',
+      'Hemos recibido tu solicitud de catering. Todavía no está confirmada: la revisamos y te escribimos para confirmarla.',
+      '',
+      resumen(d, reserva, lineas),
+      ...(reserva.hay_precio_estimado ? ['', 'Algunos precios son provisionales; te confirmaremos el total final.'] : []),
+      '',
+      'Si necesitas cambiar algo, responde a este correo.',
+      '',
+      '¡Gracias!',
+    ].join('\n'),
+  };
+}
+
+function correoAviso(d: DatosReserva, reserva: ReservaCreada, lineas: LineaReserva[], webUrl: string) {
+  return {
+    asunto: `Nueva reserva de catering ${reserva.codigo}: ${d.tipo_evento}, ${d.numero_personas} personas`,
+    texto: [
+      'Ha entrado una nueva solicitud de catering.',
+      '',
+      resumen(d, reserva, lineas),
+      '',
+      'Cliente:',
+      `  Nombre: ${d.nombre}`,
+      `  Correo: ${d.email}`,
+      `  Teléfono: ${d.telefono ?? 'no indicado'}`,
+      ...(d.notas ? ['', 'Notas del cliente:', d.notas] : []),
+      '',
+      `Panel de reservas: ${webUrl}/admin/reservas`,
+      'Si respondes a este correo, la respuesta le llega al cliente.',
+    ].join('\n'),
+  };
+}
+
+// ── Ruta ─────────────────────────────────────────────────────────────────────
+
 export function rutasCatering(app: FastifyInstance, ctx: Contexto) {
   app.post('/catering', { config: { rateLimit: { max: 5, timeWindow: '1 minute' } } }, async (request, reply) => {
     const d = EsquemaReserva.parse(request.body);
 
-    const reserva = await enTransaccion(ctx.db, request.usuario?.id ?? null, async (c) => {
-      const { rows } = await c.query(
+    const { reserva, lineas } = await enTransaccion(ctx.db, request.usuario?.id ?? null, async (c) => {
+      const { rows } = await c.query<ReservaCreada>(
         `select id_pedido, codigo, subtotal, total, hay_precio_estimado
            from public.crear_pedido_catering(
              p_items            => $1::jsonb,
@@ -42,8 +127,25 @@ export function rutasCatering(app: FastifyInstance, ctx: Contexto) {
           d.nombre, d.email, d.telefono ?? null, d.notas ?? null, d.tipo_entrega,
         ],
       );
-      return rows[0];
+      const creada = rows[0]!;
+      const detalle = await c.query<LineaReserva>(
+        `select nombre, cantidad, precio_unitario, precio_estimado
+           from public.detalle_pedido where id_pedido = $1 order by id_detalle_pedido`,
+        [creada.id_pedido],
+      );
+      return { reserva: creada, lineas: detalle.rows };
     });
+
+    // Los correos nunca hacen fallar la reserva (ya está guardada): Correo registra los errores.
+    const cliente = correoCliente(d, reserva, lineas);
+    const envios = [ctx.correo.enviar(d.email, cliente.asunto, cliente.texto, { responderA: ctx.config.EMAIL_AVISOS })];
+    if (ctx.config.EMAIL_AVISOS) {
+      const aviso = correoAviso(d, reserva, lineas, ctx.config.WEB_URL);
+      envios.push(ctx.correo.enviar(ctx.config.EMAIL_AVISOS, aviso.asunto, aviso.texto, { responderA: d.email }));
+    } else {
+      request.log.warn({ codigo: reserva.codigo }, 'Reserva sin aviso al negocio: falta EMAIL_AVISOS');
+    }
+    await Promise.all(envios);
 
     return reply.code(201).send(reserva);
   });

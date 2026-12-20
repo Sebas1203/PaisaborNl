@@ -20,6 +20,8 @@ const EsquemaConfig = z.object({
   MOLLIE_API_KEY: z.string().startsWith('test_', 'Solo se admiten claves de prueba de Mollie (test_...)'),
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().optional(),
+  // Buzón del negocio que recibe los avisos (reservas nuevas). Vacío = no se avisa.
+  EMAIL_AVISOS: z.preprocess((v) => (v === '' ? undefined : v), z.email().optional()),
 });
 
 export type Config = z.infer<typeof EsquemaConfig>;

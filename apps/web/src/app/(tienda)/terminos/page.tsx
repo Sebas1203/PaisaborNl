@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { API_ACTIVA } from '@/config/api';
 
 export const metadata = { title: 'Términos — Paisabor (prototipo)' };
 
@@ -10,8 +11,18 @@ export default function TerminosPage() {
       <div role="note" className="flex items-start gap-3 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed p-4">
         <span className="material-symbols-outlined shrink-0">science</span>
         <p className="text-sm leading-relaxed">
-          <strong>Esta web es un prototipo de prueba.</strong> Los pedidos y las solicitudes de catering que hagas aquí no son compras reales: no
-          se cobra nada, no se preparan ni se entregan, y no generan ningún compromiso para ti ni para Paisabor.
+          {API_ACTIVA ? (
+            <>
+              <strong>Esta web es un prototipo de prueba.</strong> Los pedidos que hagas aquí no son compras reales: no se cobra nada, no se
+              preparan ni se entregan. Las solicitudes de catering sí nos llegan: te escribimos para confirmar el presupuesto, y hasta que lo
+              confirmemos no generan ningún compromiso para ti ni para Paisabor.
+            </>
+          ) : (
+            <>
+              <strong>Esta web es un prototipo de prueba.</strong> Los pedidos y las solicitudes de catering que hagas aquí no son compras
+              reales: no se cobra nada, no se preparan ni se entregan, y no generan ningún compromiso para ti ni para Paisabor.
+            </>
+          )}
         </p>
       </div>
       <section className="rounded-xl bg-surface-container-low p-5 space-y-2">

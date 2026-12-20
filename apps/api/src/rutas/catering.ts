@@ -18,6 +18,8 @@ const EsquemaReserva = z.object({
   telefono: textoOpcional(30),
   notas: textoOpcional(1000),
   tipo_entrega: z.enum(TIPOS_ENTREGA).default('domicilio'),
+  // El cliente no indicó hora: se guarda una orientativa y los correos muestran solo el día
+  hora_por_confirmar: z.boolean().default(false),
 });
 
 type DatosReserva = z.infer<typeof EsquemaReserva>;
@@ -42,8 +44,10 @@ interface LineaReserva {
 const ZONA = 'Europe/Amsterdam';
 const euros = (valor: string | number) =>
   new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(Number(valor));
-const fechaLarga = (iso: string) =>
-  new Intl.DateTimeFormat('es-ES', { dateStyle: 'full', timeStyle: 'short', timeZone: ZONA }).format(new Date(iso));
+const fechaLarga = (iso: string, conHora: boolean) =>
+  new Intl.DateTimeFormat('es-ES', { dateStyle: 'full', ...(conHora ? { timeStyle: 'short' as const } : {}), timeZone: ZONA }).format(
+    new Date(iso),
+  ) + (conHora ? '' : ' (hora por confirmar)');
 const ENTREGA: Record<TipoEntrega, string> = { domicilio: 'Entrega en el lugar del evento', recoger: 'Recogida en tienda' };
 
 function resumen(d: DatosReserva, reserva: ReservaCreada, lineas: LineaReserva[]): string {
@@ -53,7 +57,7 @@ function resumen(d: DatosReserva, reserva: ReservaCreada, lineas: LineaReserva[]
   return [
     `Código: ${reserva.codigo}`,
     `Evento: ${d.tipo_evento}, ${d.numero_personas} ${d.numero_personas === 1 ? 'persona' : 'personas'}`,
-    `Fecha: ${fechaLarga(d.fecha_evento)}`,
+    `Fecha: ${fechaLarga(d.fecha_evento, !d.hora_por_confirmar)}`,
     `Lugar: ${d.ubicacion_evento}`,
     `Entrega: ${ENTREGA[d.tipo_entrega]}`,
     '',

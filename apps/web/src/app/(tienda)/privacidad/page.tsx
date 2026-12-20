@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import { whatsappLink, WHATSAPP_DISPLAY } from '@/config/contact';
+import { API_ACTIVA } from '@/config/api';
 import { SUPABASE_ACTIVO } from '@/config/supabase';
 
 export const metadata = { title: 'Privacidad — Paisabor (prototipo)' };
 
 // Texto para la fase de pruebas: describe lo que hace HOY el prototipo. Con Supabase activo las
-// cuentas se guardan en la base; los pedidos, reservas y carrito siguen en el navegador.
+// cuentas se guardan en la base y, con la API, también las solicitudes de catering; los pedidos y el
+// carrito siguen en el navegador.
 // TODO (antes de abrir la tienda real): política de privacidad completa según el RGPD / AVG,
 // revisada por quien corresponda, cuando haya backend (Supabase), pagos (Mollie) y correos.
 
@@ -47,10 +49,22 @@ export default function PrivacidadPage() {
               alojada en Supabase en la Unión Europea (Irlanda). Solo el equipo de Paisabor puede verlos. Para confirmar la cuenta o recuperar la
               contraseña te enviamos correos a través de nuestro proveedor de correo (Resend).
             </p>
-            <p>
-              Los pedidos y las solicitudes de catering de esta versión de prueba se guardan <strong>solo en tu navegador</strong>, en este
-              dispositivo, y no nos llegan.
-            </p>
+            {API_ACTIVA ? (
+              <>
+                <p>
+                  Las solicitudes de catering se guardan en esa misma base de datos para que podamos preparar el presupuesto. Al enviarla te
+                  mandamos un correo con el resumen y avisamos por correo al equipo de Paisabor.
+                </p>
+                <p>
+                  Los pedidos de esta versión de prueba se guardan <strong>solo en tu navegador</strong>, en este dispositivo, y no nos llegan.
+                </p>
+              </>
+            ) : (
+              <p>
+                Los pedidos y las solicitudes de catering de esta versión de prueba se guardan <strong>solo en tu navegador</strong>, en este
+                dispositivo, y no nos llegan.
+              </p>
+            )}
           </>
         ) : (
           <p>
@@ -75,8 +89,9 @@ export default function PrivacidadPage() {
       <Seccion titulo="Cómo borrarlos">
         {SUPABASE_ACTIVO ? (
           <p>
-            Pulsa «Reiniciar datos de prueba» en la barra inferior, o borra los datos de este sitio en tu navegador, y desaparecen los pedidos y las
-            solicitudes de prueba. Para borrar tu cuenta y sus datos, escríbenos por WhatsApp y la eliminamos.
+            Pulsa «Reiniciar datos de prueba» en la barra inferior, o borra los datos de este sitio en tu navegador, y desaparecen los pedidos
+            {API_ACTIVA ? ' de prueba. Para borrar tu cuenta o tus solicitudes de catering, ' : ' y las solicitudes de prueba. Para borrar tu cuenta y sus datos, '}
+            escríbenos por WhatsApp y los eliminamos.
           </p>
         ) : (
           <p>

@@ -5,20 +5,19 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { ItemImage } from '@/components/ItemImage';
-import { CATEGORIAS_PRODUCTO, ESPECIALES, PLATOS, PRODUCTOS, type ItemCatalogo, type Plato } from '@/data';
+import { CATEGORIAS_PRODUCTO, type Catalogo, type ItemCatalogo, type Plato } from '@/data';
 import { useCart } from '@/features/cart/CartProvider';
 import { formatDias, formatEUR, IVA_INCLUIDO } from '@/lib/format';
+import { useCatalogo } from '@/providers/CatalogoProvider';
 
 type Filtro = 'platos' | 'especiales' | (typeof CATEGORIAS_PRODUCTO)[number]['id'];
 type Sort = 'relevancia' | 'precio-asc' | 'precio-desc';
 
-const FILTROS: { id: Filtro; nombre: string; items: ItemCatalogo[] }[] = [
-  { id: 'platos', nombre: 'Platos típicos', items: PLATOS },
-  { id: 'especiales', nombre: 'Especiales de fin de semana', items: ESPECIALES },
-  ...CATEGORIAS_PRODUCTO.map((c) => ({ id: c.id, nombre: c.nombre, items: PRODUCTOS.filter((p) => p.categoria === c.id) })),
+const filtrosDe = (c: Catalogo): { id: Filtro; nombre: string; items: ItemCatalogo[] }[] => [
+  { id: 'platos', nombre: 'Platos típicos', items: c.platos },
+  { id: 'especiales', nombre: 'Especiales de fin de semana', items: c.especiales },
+  ...CATEGORIAS_PRODUCTO.map((cat) => ({ id: cat.id, nombre: cat.nombre, items: c.productos.filter((p) => p.categoria === cat.id) })),
 ];
-
-const TODOS = FILTROS.flatMap((f) => f.items).filter((i) => i.disponible);
 
 const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const esEspecial = (item: ItemCatalogo): item is Plato => Boolean((item as Plato).bajoReserva);
@@ -40,15 +39,17 @@ export default function CatalogoPage() {
   const [query, setQuery] = useState('');
   const [filtro, setFiltro] = useState<Filtro | null>(null);
   const [sort, setSort] = useState<Sort>('relevancia');
+  const { platos, especiales, productos } = useCatalogo();
+  const filtros = useMemo(() => filtrosDe({ platos, especiales, productos }), [platos, especiales, productos]);
 
   const items = useMemo(() => {
     const q = normalize(query.trim());
-    const base = filtro ? (FILTROS.find((f) => f.id === filtro)?.items ?? []) : TODOS;
+    const base = filtro ? (filtros.find((f) => f.id === filtro)?.items ?? []) : filtros.flatMap((f) => f.items);
     const list = base.filter((i) => i.disponible && (!q || normalize(`${i.nombre} ${i.descripcion ?? ''}`).includes(q)));
     if (sort === 'precio-asc') return [...list].sort((a, b) => a.precio - b.precio);
     if (sort === 'precio-desc') return [...list].sort((a, b) => b.precio - a.precio);
     return list;
-  }, [query, filtro, sort]);
+  }, [query, filtro, sort, filtros]);
 
   const [featured, ...rest] = items;
 
@@ -80,7 +81,7 @@ export default function CatalogoPage() {
               <div className="mb-8">
                 <h3 className="font-headline text-sm font-bold uppercase tracking-[0.1em] text-primary mb-4">Categorías</h3>
                 <ul className="space-y-3">
-                  {FILTROS.map((f) => {
+                  {filtros.map((f) => {
                     const active = filtro === f.id;
                     return (
                       <li key={f.id}>

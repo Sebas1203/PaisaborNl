@@ -3,6 +3,8 @@
 // los suyos) y los cambios de estado en una función SQL que también descuenta el stock.
 
 import { costeEnvio } from '@/config/envio';
+import { SUPABASE_ACTIVO } from '@/config/supabase';
+import { itemPorId } from '@/data';
 import { normalizarCodigoPostal, validarEntrega } from '@/lib/entrega';
 import { ORDER_STATUS_LABELS } from '@/lib/format';
 import { puedeCancelar, siguienteEstado } from '@/lib/pedidos';
@@ -111,9 +113,10 @@ export const mockPedidosService: PedidosService = {
     if (!datos.lineas.length) throw new ServiceError('El carrito está vacío.');
     const errorEntrega = validarEntrega(datos);
     if (errorEntrega) throw new ServiceError(errorEntrega);
-    const inventario = leerInventarioMock();
+    // Con Supabase se valida contra el catálogo real que ve la tienda; sin él, contra el inventario mock
+    const inventario = SUPABASE_ACTIVO ? null : leerInventarioMock();
     const lineas = datos.lineas.map(({ id, cantidad }) => {
-      const item = inventario.find((i) => i.id === id);
+      const item = inventario ? inventario.find((i) => i.id === id) : itemPorId(id);
       if (!item) throw new ServiceError('Uno de los productos del carrito ya no está en el catálogo.');
       if (!item.disponible) throw new ServiceError(`${item.nombre} no está disponible ahora mismo.`);
       if (!Number.isInteger(cantidad) || cantidad < 1) throw new ServiceError(`Cantidad no válida para ${item.nombre}.`);
@@ -166,7 +169,8 @@ export const mockPedidosService: PedidosService = {
       );
     }
     // Si no hay stock suficiente lanza el error y el pedido se queda como estaba
-    if (estado === 'confirmado') descontarStockMock(pedido.lineas);
+    // Con Supabase el stock real lo descontará la API al conectar el checkout; aquí solo el mock
+    if (estado === 'confirmado' && !SUPABASE_ACTIVO) descontarStockMock(pedido.lineas);
     registrar(pedido, estado, por);
     guardar(CLAVES.pedidos, lista);
     return copia(pedido);

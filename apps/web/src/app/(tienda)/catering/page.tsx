@@ -6,12 +6,10 @@ import { Suspense } from 'react';
 import { AvisoCatering } from '@/features/catering/AvisoCatering';
 import { BotonElegirPlato } from '@/features/catering/BotonElegirPlato';
 import { FormularioPresupuesto } from '@/features/catering/FormularioPresupuesto';
-import { PLATOS } from '@/data';
+import { obtenerCatalogo } from '@/services/supabase/catalogo';
 import { formatEUR, IVA_INCLUIDO } from '@/lib/format';
 import { whatsappLink, WHATSAPP_DISPLAY } from '@/config/contact';
 import { CATERING_MAX_PORCIONES, textoRespuesta } from '@/config/catering';
-
-const PLATOS_CATERING = PLATOS.filter((plato) => plato.disponible);
 
 export const metadata: Metadata = {
   title: 'Catering colombiano en Ámsterdam para eventos y empresas | Paisabor',
@@ -19,7 +17,8 @@ export const metadata: Metadata = {
     'Catering de cocina antioqueña en Ámsterdam: bandeja paisa, empanadas, fritos y bebidas. Pide tu presupuesto para bodas, empresas y celebraciones.',
 };
 
-export default function CateringPage() {
+export default async function CateringPage() {
+  const platosCatering = (await obtenerCatalogo()).platos.filter((plato) => plato.disponible);
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: "@layer base {\n@layer base { main>:first-child{margin-top:0!important;} main>:last-child{margin-bottom:0!important;} }\n}" }} />
@@ -56,7 +55,7 @@ export default function CateringPage() {
                 <div className="pt-6 grid grid-cols-3 gap-4 max-w-lg">
                   <div className="space-y-1">
                     <span className="font-headline font-bold text-2xl text-secondary-container block">
-                      {PLATOS_CATERING.length}
+                      {platosCatering.length}
                     </span>
                     {' '}
                     <span className="text-xs text-outline-variant leading-tight block">
@@ -162,7 +161,7 @@ export default function CateringPage() {
                 <p className="font-label text-xs uppercase tracking-widest text-on-surface-variant">Precios por persona · {IVA_INCLUIDO}</p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
-                {PLATOS_CATERING.map((plato) => (
+                {platosCatering.map((plato) => (
                   <div key={plato.id} className="flex flex-col rounded-xl overflow-hidden bg-surface-container-lowest shadow-xs hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
                     <div className="relative bg-surface-container-low h-64 overflow-hidden">
                       <ItemImage src={plato.imagen} alt={plato.nombre} className="w-full h-full object-cover" />

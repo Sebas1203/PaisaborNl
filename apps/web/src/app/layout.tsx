@@ -9,6 +9,8 @@ import { BarraPrototipo } from '@/components/layout/BarraPrototipo';
 import { MODO_PROTOTIPO } from '@/config/prototipo';
 import { CartProvider } from '@/features/cart/CartProvider';
 import { AuthProvider } from '@/providers/AuthProvider';
+import { CatalogoProvider } from '@/providers/CatalogoProvider';
+import { obtenerCatalogo } from '@/services/supabase/catalogo';
 
 const DESCRIPCION =
   'Comida colombiana en Ámsterdam: platos típicos, empanadas, fritos, bebidas y catering con receta tradicional antioqueña. Pide online para recoger en tienda o recibir a domicilio en Ámsterdam.';
@@ -38,13 +40,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Catálogo real de Supabase en cada visita (sin Supabase, el de src/data)
+  const catalogo = await obtenerCatalogo();
   return (
     <html lang="es">
       <body className="bg-surface font-body text-on-surface antialiased">
-        <AuthProvider>
-          <CartProvider>{children}</CartProvider>
-        </AuthProvider>
+        <CatalogoProvider catalogo={catalogo}>
+          <AuthProvider>
+            <CartProvider>{children}</CartProvider>
+          </AuthProvider>
+        </CatalogoProvider>
         {MODO_PROTOTIPO && (
           <>
             {/* Espacio para que la barra fija no tape el final de la página */}

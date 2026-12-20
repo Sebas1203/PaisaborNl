@@ -6,8 +6,9 @@ import { ItemImage } from '@/components/ItemImage';
 import { whatsappLink, WHATSAPP_DISPLAY } from '@/config/contact';
 import { textoEnvio } from '@/config/envio';
 import { SEDES } from '@/config/sedes';
-import { CATEGORIAS_PRODUCTO, ESPECIALES, PLATOS, PRODUCTOS } from '@/data';
+import { CATEGORIAS_PRODUCTO, type Catalogo } from '@/data';
 import { IVA_INCLUIDO } from '@/lib/format';
+import { obtenerCatalogo } from '@/services/supabase/catalogo';
 
 export const metadata = {
   title: 'Quiénes somos — Paisabor',
@@ -21,27 +22,25 @@ const HISTORIA = [
   'Cocinamos para quienes extrañan el sabor de Colombia y para quienes quieren descubrirlo: platos típicos, especiales de fin de semana, empanadas, fritos y bebidas, y catering para eventos.',
 ];
 
-const PLATO_PORTADA = PLATOS[0];
-
-const OFERTA = [
+const ofertaDe = ({ platos, especiales, productos }: Catalogo) => [
   {
     icono: 'restaurant',
     titulo: 'Platos típicos',
-    texto: `${PLATOS.length} platos de nuestro menú, de la bandeja paisa al bowl montañero.`,
+    texto: `${platos.length} platos de nuestro menú, de la bandeja paisa al bowl montañero.`,
     href: '/catalogo/platos-tipicos',
     enlace: 'Ver el menú',
   },
   {
     icono: 'event',
     titulo: 'Especiales de fin de semana',
-    texto: `${ESPECIALES.length} preparaciones que hacemos solo sábados o domingos, bajo reserva.`,
+    texto: `${especiales.length} preparaciones que hacemos solo sábados o domingos, bajo reserva.`,
     href: '/menus',
     enlace: 'Ver especiales',
   },
   {
     icono: 'storefront',
     titulo: CATEGORIAS_PRODUCTO.map((c) => c.nombre).join(', '),
-    texto: `${PRODUCTOS.length} productos para acompañar o llevar.`,
+    texto: `${productos.length} productos para acompañar o llevar.`,
     href: '/catalogo/productos',
     enlace: 'Ver productos',
   },
@@ -61,7 +60,10 @@ const COMPROMISOS = [
   { icono: 'chat', titulo: 'Trato cercano', texto: 'Cualquier duda sobre tu pedido o tu evento la resolvemos directamente por WhatsApp.' },
 ];
 
-export default function QuienesSomosPage() {
+export default async function QuienesSomosPage() {
+  const catalogo = await obtenerCatalogo();
+  const platoPortada = catalogo.platos[0];
+  const oferta = ofertaDe(catalogo);
   return (
     <div className="bg-surface font-body text-on-surface antialiased">
       <main className="w-full pt-20 bg-surface">
@@ -94,7 +96,7 @@ export default function QuienesSomosPage() {
             <div className="lg:col-span-5">
               <div className="relative rounded-2xl overflow-hidden h-72 sm:h-96 bg-surface-container-low shadow-2xl">
                 {/* TODO: foto real del local o del equipo de Paisabor */}
-                <ItemImage src={PLATO_PORTADA?.imagen} alt={PLATO_PORTADA?.nombre ?? 'Paisabor'} className="w-full h-full object-cover" />
+                <ItemImage src={platoPortada?.imagen} alt={platoPortada?.nombre ?? 'Paisabor'} className="w-full h-full object-cover" />
                 <div className="absolute bottom-4 left-4 bg-surface-container-lowest/90 backdrop-blur-md px-4 py-2 rounded-lg">
                   <BrandLogo size="sm" withText />
                 </div>
@@ -122,7 +124,7 @@ export default function QuienesSomosPage() {
               <h2 className="font-headline font-bold text-3xl sm:text-4xl text-primary tracking-tight">Lo que encuentras en Paisabor</h2>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {OFERTA.map((o) => (
+              {oferta.map((o) => (
                 <Link key={o.titulo} href={o.href} className="group bg-surface-container-lowest p-7 rounded-xl shadow-xs hover:shadow-lg transition-all flex flex-col gap-4">
                   <div className="w-12 h-12 rounded-lg bg-primary text-on-primary flex items-center justify-center">
                     <span className="material-symbols-outlined">{o.icono}</span>

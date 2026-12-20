@@ -3,12 +3,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ItemImage } from '@/components/ItemImage';
-import { ESPECIALES, PLATOS, type Plato } from '@/data';
+import type { Plato } from '@/data';
 import { AddToCartButton } from '@/features/cart/AddToCartButton';
 import { formatDias, formatEUR, IVA_INCLUIDO } from '@/lib/format';
-
-const platos = PLATOS.filter((p) => p.disponible);
-const especiales = ESPECIALES.filter((p) => p.disponible);
+import { obtenerCatalogo } from '@/services/supabase/catalogo';
 
 export const metadata: Metadata = {
   title: 'Platos típicos colombianos en Ámsterdam | Paisabor',
@@ -16,7 +14,10 @@ export const metadata: Metadata = {
     'Bandeja paisa, bowl montañero, picada y especiales de fin de semana: cocina antioqueña en Ámsterdam. Pide para recoger o recibir en casa.',
 };
 
-export default function PlatosTipicosPage() {
+export default async function PlatosTipicosPage() {
+  const catalogo = await obtenerCatalogo();
+  const platos = catalogo.platos.filter((p) => p.disponible);
+  const especiales = catalogo.especiales.filter((p) => p.disponible);
   const [destacado, ...resto] = platos;
 
   return (

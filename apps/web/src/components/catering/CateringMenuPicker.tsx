@@ -2,14 +2,13 @@
 
 import { ItemImage } from '@/components/ItemImage';
 import { CATERING_MAX_PORCIONES } from '@/config/catering';
-import { MENU, type Plato } from '@/data';
+import type { Plato } from '@/data';
 import { formatDias, formatEUR } from '@/lib/format';
+import { useCatalogo } from '@/providers/CatalogoProvider';
 import { useCatering } from '@/providers/CateringProvider';
 
 // Selector de platos del catering: varios platos a la vez, cada uno con sus porciones.
 // compacto: versión en lista para el formulario de /catering.
-
-const PLATOS_CATERING = MENU.filter((plato) => plato.disponible);
 
 function SelectorCantidad({ plato, cantidad }: { plato: Plato; cantidad: number }) {
   const { cambiarCantidad, quitarPlato } = useCatering();
@@ -60,13 +59,14 @@ function Etiquetas({ plato }: { plato: Plato }) {
 }
 
 export function CateringMenuPicker({ compacto = false }: { compacto?: boolean }) {
+  const platosCatering = useCatalogo().menu.filter((plato) => plato.disponible);
   const { borrador, agregarPlato } = useCatering();
   const cantidadDe = (id: string) => borrador.items.find((i) => i.id === id)?.cantidad;
 
   if (compacto) {
     return (
       <ul className="divide-y divide-surface-container max-h-80 overflow-y-auto rounded-lg bg-surface-container-low">
-        {PLATOS_CATERING.map((plato) => {
+        {platosCatering.map((plato) => {
           const cantidad = cantidadDe(plato.id);
           return (
             <li key={plato.id} className="flex flex-wrap items-center gap-3 p-3">
@@ -94,7 +94,7 @@ export function CateringMenuPicker({ compacto = false }: { compacto?: boolean })
 
   return (
     <div className="grid grid-cols-1 gap-4">
-      {PLATOS_CATERING.map((plato) => {
+      {platosCatering.map((plato) => {
         const cantidad = cantidadDe(plato.id);
         return (
           <div

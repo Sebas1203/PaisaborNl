@@ -39,3 +39,10 @@ export interface CategoriaProducto {
   id: CategoriaProductoId;
   nombre: string;
 }
+
+/** Catálogo completo que ve la tienda */
+export interface Catalogo {
+  platos: Plato[];
+  especiales: Plato[];
+  productos: Producto[];
+}

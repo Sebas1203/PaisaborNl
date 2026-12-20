@@ -4,9 +4,10 @@
 
 import { useState } from 'react';
 import { ItemImage } from '@/components/ItemImage';
-import { CATEGORIAS_PRODUCTO, productosPorCategoria, type CategoriaProductoId, type Producto } from '@/data';
+import { CATEGORIAS_PRODUCTO, type CategoriaProductoId, type Producto } from '@/data';
 import { AddToCartButton } from '@/features/cart/AddToCartButton';
 import { formatEUR, IVA_INCLUIDO } from '@/lib/format';
+import { useCatalogo } from '@/providers/CatalogoProvider';
 
 const pillClass = (active: boolean) =>
   active
@@ -22,6 +23,7 @@ const DESCRIPCION_CATEGORIA: Record<CategoriaProductoId, string> = {
 
 export default function ProductosPage() {
   const [filtro, setFiltro] = useState<CategoriaProductoId | null>(null);
+  const { productosPorCategoria } = useCatalogo();
   const categorias = CATEGORIAS_PRODUCTO.filter((c) => !filtro || c.id === filtro);
 
   return (

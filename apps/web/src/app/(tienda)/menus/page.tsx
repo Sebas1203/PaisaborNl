@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Go } from '@/components/ui/Go';
 import { ItemImage } from '@/components/ItemImage';
-import { ESPECIALES } from '@/data';
+import { obtenerCatalogo } from '@/services/supabase/catalogo';
 import { formatDias, formatEUR, IVA_INCLUIDO } from '@/lib/format';
 import { EMAIL_CONTACTO, whatsappLink, WHATSAPP_DISPLAY } from '@/config/contact';
 import { textoEnvio } from '@/config/envio';
@@ -16,7 +16,8 @@ export const metadata: Metadata = {
     'Tamal, sancocho, mondongo y arroz paisa: especiales de fin de semana hechos por encargo. Pide tu reserva para el fin de semana.',
 };
 
-export default function MenusPage() {
+export default async function MenusPage() {
+  const especiales = (await obtenerCatalogo()).especiales.filter((plato) => plato.disponible);
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: "@layer base {\n@layer base { main>:first-child{margin-top:0!important;} main>:last-child{margin-bottom:0!important;} }\n}" }} />
@@ -84,7 +85,7 @@ export default function MenusPage() {
                         Especiales de fin de semana
                       </p>
                       <p className="text-xs text-on-surface-variant">
-                        {ESPECIALES.filter((plato) => plato.disponible).length} platos disponibles bajo reserva
+                        {especiales.length} platos disponibles bajo reserva
                       </p>
                     </div>
                   </div>
@@ -166,7 +167,7 @@ export default function MenusPage() {
                 </span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="dishes-grid">
-                {ESPECIALES.filter((plato) => plato.disponible).map((plato) => (
+                {especiales.map((plato) => (
                   <article key={plato.id} className="dish-card flex flex-col rounded-lg overflow-hidden bg-surface-container-low transition-all duration-300 hover:shadow-lg group">
                     <div className="relative h-64 w-full bg-surface-container overflow-hidden">
                       <ItemImage src={plato.imagen} alt={plato.nombre} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />

@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { whatsappLink, WHATSAPP_DISPLAY } from '@/config/contact';
+import { SUPABASE_ACTIVO } from '@/config/supabase';
 
 export const metadata = { title: 'Privacidad — Paisabor (prototipo)' };
 
-// Texto para la fase de pruebas: describe lo que hace HOY el prototipo (todo en el navegador).
+// Texto para la fase de pruebas: describe lo que hace HOY el prototipo. Con Supabase activo las
+// cuentas se guardan en la base; los pedidos, reservas y carrito siguen en el navegador.
 // TODO (antes de abrir la tienda real): política de privacidad completa según el RGPD / AVG,
 // revisada por quien corresponda, cuando haya backend (Supabase), pagos (Mollie) y correos.
 
@@ -38,24 +40,50 @@ export default function PrivacidadPage() {
       </Seccion>
 
       <Seccion titulo="Dónde se guardan">
-        <p>
-          En esta versión de prueba los datos se guardan <strong>solo en tu navegador</strong>, en este dispositivo. No se envían a ninguna base
-          de datos ni a terceros, y nadie del equipo puede verlos desde otro equipo.
-        </p>
+        {SUPABASE_ACTIVO ? (
+          <>
+            <p>
+              Si creas una cuenta, tu nombre, correo, teléfono, dirección de entrega y contraseña (cifrada) se guardan en nuestra base de datos,
+              alojada en Supabase en la Unión Europea (Irlanda). Solo el equipo de Paisabor puede verlos. Para confirmar la cuenta o recuperar la
+              contraseña te enviamos correos a través de nuestro proveedor de correo (Resend).
+            </p>
+            <p>
+              Los pedidos y las solicitudes de catering de esta versión de prueba se guardan <strong>solo en tu navegador</strong>, en este
+              dispositivo, y no nos llegan.
+            </p>
+          </>
+        ) : (
+          <p>
+            En esta versión de prueba los datos se guardan <strong>solo en tu navegador</strong>, en este dispositivo. No se envían a ninguna base
+            de datos ni a terceros, y nadie del equipo puede verlos desde otro equipo.
+          </p>
+        )}
         <p>
           El servicio que aloja la web puede registrar datos técnicos de la visita, como la dirección IP, en sus registros habituales.
         </p>
       </Seccion>
 
       <Seccion titulo="Recomendación">
-        <p>Puedes usar datos inventados: la prueba funciona igual. No escribas datos bancarios ni de tarjeta en ninguna parte de la web.</p>
+        <p>
+          {SUPABASE_ACTIVO
+            ? 'En los pedidos de prueba puedes usar datos inventados; para crear una cuenta necesitas un correo real, porque te llega un enlace de confirmación. '
+            : 'Puedes usar datos inventados: la prueba funciona igual. '}
+          No escribas datos bancarios ni de tarjeta en ninguna parte de la web.
+        </p>
       </Seccion>
 
       <Seccion titulo="Cómo borrarlos">
-        <p>
-          Pulsa «Reiniciar datos de prueba» en la barra inferior, o borra los datos de este sitio en tu navegador, y desaparecen pedidos, cuentas y
-          solicitudes de prueba.
-        </p>
+        {SUPABASE_ACTIVO ? (
+          <p>
+            Pulsa «Reiniciar datos de prueba» en la barra inferior, o borra los datos de este sitio en tu navegador, y desaparecen los pedidos y las
+            solicitudes de prueba. Para borrar tu cuenta y sus datos, escríbenos por WhatsApp y la eliminamos.
+          </p>
+        ) : (
+          <p>
+            Pulsa «Reiniciar datos de prueba» en la barra inferior, o borra los datos de este sitio en tu navegador, y desaparecen pedidos, cuentas y
+            solicitudes de prueba.
+          </p>
+        )}
       </Seccion>
 
       <Seccion titulo="Comentarios">

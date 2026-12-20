@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ConfirmDialog } from '@/components/ui/Modal';
 import { FEEDBACK_URL } from '@/config/prototipo';
+import { SUPABASE_ACTIVO } from '@/config/supabase';
 import { reiniciarDatosPrueba } from '@/lib/prototipo';
 
 // Barra fija "Prototipo de prueba" para la fase de pruebas con usuarios: explica que el pago es
@@ -69,7 +70,10 @@ export function BarraPrototipo() {
               <span className="material-symbols-outlined text-base">science</span>
               <span className="sm:hidden">Prototipo</span>
               <span className="hidden sm:inline">Prototipo de prueba</span>
-              <span className="font-normal hidden lg:inline">· pago simulado, los datos se guardan solo en este navegador</span>
+              <span className="font-normal hidden lg:inline">
+                {/* Con Supabase las cuentas son reales; los pedidos y el pago siguen siendo de prueba */}
+                {SUPABASE_ACTIVO ? '· los pedidos y el pago son de prueba: no se cobra nada' : '· pago simulado, los datos se guardan solo en este navegador'}
+              </span>
             </p>
             <div className="flex items-center gap-1 sm:gap-2 ml-auto">
               {FEEDBACK_URL && (
@@ -104,7 +108,11 @@ export function BarraPrototipo() {
       <ConfirmDialog
         abierto={confirmar}
         titulo="¿Reiniciar los datos de prueba?"
-        mensaje="Se borran de este navegador los pedidos, las cuentas, las reservas, el carrito y la sesión de la prueba, y se vuelve a empezar con los datos de ejemplo."
+        mensaje={
+          SUPABASE_ACTIVO
+            ? 'Se borran de este navegador los pedidos, las reservas y el carrito de la prueba, y se vuelve a empezar con los datos de ejemplo. Tu cuenta no se borra.'
+            : 'Se borran de este navegador los pedidos, las cuentas, las reservas, el carrito y la sesión de la prueba, y se vuelve a empezar con los datos de ejemplo.'
+        }
         textoConfirmar="Sí, reiniciar"
         peligro
         procesando={reiniciando}

@@ -10,7 +10,7 @@ Supabase.
 Requisitos: Node.js 20 o superior.
 
 ```bash
-cd frontend
+cd apps/web
 npm install
 npm run dev          # http://localhost:3000
 ```
@@ -30,7 +30,7 @@ demo»**, y en `/admin/login` el botón **«Entrar como admin demo»**.
 1. Copia el ejemplo de variables y reinicia el servidor:
 
    ```bash
-   cd frontend
+   cd apps/web
    cp .env.local.example .env.local
    npm run dev
    ```
@@ -122,7 +122,7 @@ dos sesiones a la vez.
 
 | Pieza | Dónde | Cómo se sustituye |
 |---|---|---|
-| Servicios (auth, pedidos, inventario, reservas, menús) | `frontend/src/services/*.ts` (interfaz + implementación mock) | Crear `src/services/supabase/` con los mismos nombres y cambiar **una línea** en `src/services/index.ts`. |
+| Servicios (auth, pedidos, inventario, reservas, menús) | `apps/web/src/services/*.ts` (interfaz + implementación mock) | Crear `src/services/supabase/` con los mismos nombres y cambiar **una línea** en `src/services/index.ts`. |
 | Base de datos | `localStorage`, claves `paisabor:db:*` | Tablas de Supabase. |
 | Datos semilla | `src/services/mock/semilla.ts` | Datos reales en la base de datos. El catálogo ya es el real (`src/data`). |
 | Sesión | `localStorage` + cookie `paisabor_session` (`rol:id`) | Supabase Auth (cookies de `@supabase/ssr`). |

@@ -1,0 +1,26 @@
+{
+  "name": "@paisabor/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Tipos y constantes que comparten apps/web y apps/api (estados, tipos de entrega, ítems).",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@paisabor/config": "*",
+    "typescript": "~5.9.3"
+  }
+}

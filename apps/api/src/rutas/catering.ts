@@ -42,9 +42,9 @@ interface LineaReserva {
 // ── Texto de los correos ─────────────────────────────────────────────────────
 
 const ZONA = 'Europe/Amsterdam';
-const euros = (valor: string | number) =>
+export const euros = (valor: string | number) =>
   new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(Number(valor));
-const fechaLarga = (iso: string, conHora: boolean) =>
+export const fechaLarga = (iso: string, conHora: boolean) =>
   new Intl.DateTimeFormat('es-ES', { dateStyle: 'full', ...(conHora ? { timeStyle: 'short' as const } : {}), timeZone: ZONA }).format(
     new Date(iso),
   ) + (conHora ? '' : ' (hora por confirmar)');

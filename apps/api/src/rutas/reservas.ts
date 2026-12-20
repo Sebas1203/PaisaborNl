@@ -8,6 +8,7 @@ import type { Contexto } from '../app.js';
 import { exigirAdmin } from '../auth.js';
 import { enTransaccion } from '../db.js';
 import { ErrorHttp } from '../errores.js';
+import { euros, fechaLarga } from './catering.js';
 import { EsquemaId } from './pedidos.js';
 
 /** Estado del panel -> estado de pedido en la base */
@@ -50,9 +51,68 @@ const SELECT_RESERVAS = `
     from public.pedido p join public.estado_pedido e using (id_estado_pedido)
    where p.tipo_pedido = 'catering'`;
 
+interface FilaReserva {
+  codigo: string;
+  tipo_evento: string | null;
+  numero_personas: number | null;
+  fecha_evento: string | Date;
+  hora_por_confirmar: boolean;
+  ubicacion_evento: string | null;
+  nombre_contacto: string | null;
+  email_contacto: string;
+  total: string;
+  hay_precio_estimado: boolean;
+  items: { nombre: string; cantidad: number; precio_unitario: string | number; precio_estimado: boolean }[];
+}
+
 async function leerReserva(c: pg.PoolClient, id: number) {
-  const { rows } = await c.query(`${SELECT_RESERVAS} and p.id_pedido = $1`, [id]);
-  return rows[0];
+  const { rows } = await c.query<FilaReserva>(`${SELECT_RESERVAS} and p.id_pedido = $1`, [id]);
+  return rows[0]!;
+}
+
+// ── Avisos al cliente ────────────────────────────────────────────────────────
+
+const fechaDe = (r: FilaReserva) => fechaLarga(new Date(r.fecha_evento).toISOString(), !r.hora_por_confirmar);
+
+function correoConfirmada(r: FilaReserva) {
+  const platos = r.items
+    .map((l) => `  - ${l.cantidad} × ${l.nombre} (${euros(l.precio_unitario)} c/u${l.precio_estimado ? ', precio provisional' : ''})`)
+    .join('\n');
+  return {
+    asunto: `Tu reserva de catering ${r.codigo} está confirmada`,
+    texto: [
+      `Hola ${r.nombre_contacto ?? ''}:`.replace(' :', ':'),
+      '',
+      'Hemos confirmado tu reserva de catering. ¡Gracias por confiar en nosotros!',
+      '',
+      `Código: ${r.codigo}`,
+      `Evento: ${r.tipo_evento ?? 'catering'}${r.numero_personas ? `, ${r.numero_personas} personas` : ''}`,
+      `Fecha: ${fechaDe(r)}`,
+      ...(r.ubicacion_evento ? [`Lugar: ${r.ubicacion_evento}`] : []),
+      '',
+      'Platos:',
+      platos,
+      '',
+      `Total${r.hay_precio_estimado ? ' estimado' : ''}: ${euros(r.total)} (IVA incluido)`,
+      ...(r.hay_precio_estimado ? ['', 'Algunos precios son provisionales; te confirmaremos el total final antes del evento.'] : []),
+      ...(r.hora_por_confirmar ? ['', 'Te escribiremos para acordar la hora del evento.'] : []),
+      '',
+      'Si necesitas cambiar algo, responde a este correo.',
+    ].join('\n'),
+  };
+}
+
+function correoCancelada(r: FilaReserva) {
+  return {
+    asunto: `Tu reserva de catering ${r.codigo} ha sido cancelada`,
+    texto: [
+      `Hola ${r.nombre_contacto ?? ''}:`.replace(' :', ':'),
+      '',
+      `Tu reserva de catering ${r.codigo} para el ${fechaDe(r)} ha sido cancelada.`,
+      '',
+      'Si no esperabas este mensaje o quieres hacer una nueva solicitud, responde a este correo y lo vemos contigo.',
+    ].join('\n'),
+  };
 }
 
 export function rutasReservas(app: FastifyInstance, ctx: Contexto) {
@@ -70,7 +130,7 @@ export function rutasReservas(app: FastifyInstance, ctx: Contexto) {
     const admin = await exigirAdmin(ctx.db, request);
     const { id } = EsquemaId.parse(request.params);
     const { estado } = EsquemaCambio.parse(request.body);
-    return enTransaccion(ctx.db, admin.id, async (c) => {
+    const reserva = await enTransaccion(ctx.db, admin.id, async (c) => {
       const { rows } = await c.query<{ estado: string }>(
         `select e.codigo as estado
            from public.pedido p join public.estado_pedido e using (id_estado_pedido)
@@ -91,5 +151,12 @@ export function rutasReservas(app: FastifyInstance, ctx: Contexto) {
       );
       return leerReserva(c, id);
     });
+
+    // Aviso al cliente (después de guardar: un correo que falla no deshace el cambio)
+    const aviso = estado === 'confirmada' ? correoConfirmada(reserva) : estado === 'cancelada' ? correoCancelada(reserva) : null;
+    if (aviso) {
+      await ctx.correo.enviar(reserva.email_contacto, aviso.asunto, aviso.texto, { responderA: ctx.config.EMAIL_AVISOS });
+    }
+    return reserva;
   });
 }

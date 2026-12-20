@@ -5,7 +5,7 @@
 import Link from 'next/link';
 import { EstadoBadge } from '@/components/order/EstadoPedido';
 import { EstadoError, EstadoVacio, Skeleton } from '@/components/ui/Estados';
-import { nombreCategoria, STOCK_BAJO_UMBRAL } from '@/config/inventario';
+import { nombreCategoria, STOCK_BAJO_UMBRAL, stockBajo } from '@/config/inventario';
 import { CabeceraAdmin, PaginaAdmin, Tabla, TarjetaDato } from '@/features/admin/ui';
 import { useCarga } from '@/hooks/useCarga';
 import { formatEUR, formatFechaHora } from '@/lib/format';
@@ -26,7 +26,7 @@ export default function AdminResumenPage() {
   const pedidosHoy = pedidos.filter((p) => mismoDia(new Date(p.fecha), hoy));
   const pendientes = pedidos.filter((p) => p.estado === 'pendiente');
   const porConfirmar = reservas.filter((r) => r.estado === 'pendiente');
-  const stockBajo = inventario.filter((i) => i.stock < STOCK_BAJO_UMBRAL).sort((a, b) => a.stock - b.stock);
+  const conStockBajo = inventario.filter(stockBajo).sort((a, b) => (a.stock ?? 0) - (b.stock ?? 0));
   const ventasMes = pedidos
     .filter((p) => p.estado !== 'cancelado' && mismoMes(new Date(p.fecha), hoy))
     .reduce((acc, p) => acc + totalPedido(p), 0);
@@ -49,9 +49,9 @@ export default function AdminResumenPage() {
             <TarjetaDato
               icono="inventory"
               etiqueta="Stock bajo"
-              valor={stockBajo.length}
+              valor={conStockBajo.length}
               detalle={`Menos de ${STOCK_BAJO_UMBRAL} uds`}
-              alerta={stockBajo.length > 0}
+              alerta={conStockBajo.length > 0}
               href="/admin/inventario?stock=bajo"
             />
             <TarjetaDato icono="euro" etiqueta="Ventas del mes" valor={formatEUR(ventasMes)} detalle="IVA incluido · sin cancelados" />
@@ -90,11 +90,11 @@ export default function AdminResumenPage() {
             </section>
             <section className="space-y-3">
               <h2 className="font-headline text-lg font-bold text-primary">Stock bajo</h2>
-              {stockBajo.length === 0 ? (
+              {conStockBajo.length === 0 ? (
                 <EstadoVacio titulo="Todo el stock está por encima del umbral" icono="check_circle" />
               ) : (
                 <ul className="bg-surface-container-lowest rounded-xl shadow-xs divide-y divide-surface-container">
-                  {stockBajo.slice(0, 6).map((i) => (
+                  {conStockBajo.slice(0, 6).map((i) => (
                     <li key={i.id} className="px-4 py-3 flex items-center justify-between gap-3">
                       <div>
                         <p className="text-sm font-semibold text-primary">{i.nombre}</p>

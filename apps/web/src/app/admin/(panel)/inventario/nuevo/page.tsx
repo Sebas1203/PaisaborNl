@@ -17,7 +17,7 @@ export default function NuevoProductoPage() {
       <CabeceraAdmin
         etiqueta="Inventario"
         titulo="Nuevo producto"
-        descripcion="El precio se guarda con IVA incluido. La foto se toma de /images/menu o /images/productos con el id del producto."
+        descripcion="El precio se guarda con IVA incluido. Puedes subir la foto aquí (JPEG, PNG o WebP, hasta 5 MB). Los platos no llevan unidades; los productos envasados pueden llevar código de barras."
       />
       <div className="max-w-2xl bg-surface-container-lowest rounded-xl shadow-xs p-6 sm:p-8">
         <FormularioItem

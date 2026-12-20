@@ -124,10 +124,12 @@ export type CategoriaInventario = 'platos' | 'especiales' | CategoriaProductoId;
 /** Ítem del catálogo con su stock, tal como lo gestiona el admin */
 export interface ItemInventario extends ItemCatalogo {
   categoria: CategoriaInventario;
-  /** Unidades disponibles (entero ≥ 0) */
-  stock: number;
+  /** Unidades disponibles (entero ≥ 0). null = sin control de stock (los platos no llevan stock) */
+  stock: number | null;
   bajoReserva?: boolean;
   dias?: DiaEspecial[];
+  /** Código de barras del envase (solo productos envasados) */
+  codigoBarras?: string;
 }
 
 export interface DatosItemInventario {
@@ -135,9 +137,14 @@ export interface DatosItemInventario {
   categoria: CategoriaInventario;
   /** Precio con IVA incluido */
   precio: number;
-  stock: number;
+  /** null = sin control de stock */
+  stock: number | null;
   descripcion?: string;
   disponible: boolean;
+  /** Foto nueva elegida en el formulario (se sube al guardar). Sin foto se conserva la actual */
+  foto?: File | null;
+  /** Código de barras del envase; vacío = sin código. Los platos no llevan */
+  codigoBarras?: string | null;
 }
 
 // ── Catering ─────────────────────────────────────────────────────────────────

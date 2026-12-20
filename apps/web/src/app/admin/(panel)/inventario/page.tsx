@@ -8,8 +8,9 @@ import { Suspense, useMemo, useState } from 'react';
 import { ItemImage } from '@/components/ItemImage';
 import { AvisoError, EstadoError, EstadoVacio, Skeleton } from '@/components/ui/Estados';
 import { ConfirmDialog, Modal } from '@/components/ui/Modal';
-import { CATEGORIAS_INVENTARIO, nombreCategoria, STOCK_BAJO_UMBRAL } from '@/config/inventario';
+import { CATEGORIAS_INVENTARIO, nombreCategoria, STOCK_BAJO_UMBRAL, stockBajo } from '@/config/inventario';
 import { EditarProductoModal } from '@/features/admin/EditarProductoModal';
+import { EscanerStockModal } from '@/features/admin/EscanerStock';
 import { botonPrimario, botonSecundario, CabeceraAdmin, inputAdmin, labelAdmin, PaginaAdmin, Tabla, TarjetaDato } from '@/features/admin/ui';
 import { useCarga } from '@/hooks/useCarga';
 import { formatEUR } from '@/lib/format';
@@ -93,17 +94,18 @@ function InventarioAdmin() {
   const [desactivando, setDesactivando] = useState<ItemInventario | null>(null);
   const [procesando, setProcesando] = useState(false);
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
+  const [escaneando, setEscaneando] = useState(false);
   const { datos: items, setDatos, error, cargando, recargar } = useCarga(() => inventarioService.listar(), []);
 
   const filtrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
     return (items ?? []).filter(
-      (i) => (categoria === 'todas' || i.categoria === categoria) && (!soloBajo || i.stock < STOCK_BAJO_UMBRAL) && (!q || i.nombre.toLowerCase().includes(q)),
+      (i) => (categoria === 'todas' || i.categoria === categoria) && (!soloBajo || stockBajo(i)) && (!q || i.nombre.toLowerCase().includes(q)),
     );
   }, [items, busqueda, categoria, soloBajo]);
 
   const actualizar = (item: ItemInventario) => setDatos((lista) => lista?.map((i) => (i.id === item.id ? item : i)) ?? null);
-  const bajos = (items ?? []).filter((i) => i.stock < STOCK_BAJO_UMBRAL).length;
+  const bajos = (items ?? []).filter(stockBajo).length;
 
   async function cambiarDisponibilidad(item: ItemInventario, disponible: boolean) {
     setProcesando(true);
@@ -125,9 +127,14 @@ function InventarioAdmin() {
         titulo="Inventario"
         descripcion={`Productos y platos del menú. Los precios incluyen IVA. Alerta de stock bajo por debajo de ${STOCK_BAJO_UMBRAL} unidades.`}
         acciones={
-          <Link href="/admin/inventario/nuevo" className={botonPrimario}>
-            <span className="material-symbols-outlined text-base">add_circle</span> Nuevo producto
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={botonSecundario} onClick={() => setEscaneando(true)}>
+              <span className="material-symbols-outlined text-base">barcode_scanner</span> Escanear
+            </button>
+            <Link href="/admin/inventario/nuevo" className={botonPrimario}>
+              <span className="material-symbols-outlined text-base">add_circle</span> Nuevo producto
+            </Link>
+          </div>
         }
       />
 
@@ -172,7 +179,7 @@ function InventarioAdmin() {
       ) : (
         <Tabla cabeceras={['Producto', 'Categoría', 'Precio', 'Stock', 'Disponible', 'Acciones']}>
           {filtrados.map((item) => {
-            const bajo = item.stock < STOCK_BAJO_UMBRAL;
+            const bajo = stockBajo(item);
             return (
               <tr key={item.id} className={`${item.disponible ? '' : 'opacity-60'} hover:bg-surface-container-low/60`}>
                 <td className="px-4 py-3">
@@ -193,7 +200,7 @@ function InventarioAdmin() {
                     }`}
                   >
                     {bajo && <span className="material-symbols-outlined text-sm">warning</span>}
-                    {item.stock === 0 ? 'Agotado' : `${item.stock} uds`}
+                    {item.stock === null ? 'Sin control' : item.stock === 0 ? 'Agotado' : `${item.stock} uds`}
                   </span>
                 </td>
                 <td className="px-4 py-3">
@@ -214,9 +221,11 @@ function InventarioAdmin() {
                     <button type="button" className="p-2 rounded-lg text-primary hover:bg-surface-container-high" title="Editar" aria-label={`Editar ${item.nombre}`} onClick={() => setEditando(item)}>
                       <span className="material-symbols-outlined text-lg">edit</span>
                     </button>
-                    <button type="button" className="p-2 rounded-lg text-primary hover:bg-surface-container-high" title="Ajustar stock" aria-label={`Ajustar stock de ${item.nombre}`} onClick={() => setAjustando(item)}>
-                      <span className="material-symbols-outlined text-lg">tune</span>
-                    </button>
+                    {item.stock !== null && (
+                      <button type="button" className="p-2 rounded-lg text-primary hover:bg-surface-container-high" title="Ajustar stock" aria-label={`Ajustar stock de ${item.nombre}`} onClick={() => setAjustando(item)}>
+                        <span className="material-symbols-outlined text-lg">tune</span>
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>
@@ -225,6 +234,7 @@ function InventarioAdmin() {
         </Tabla>
       )}
 
+      <EscanerStockModal abierto={escaneando} onCerrar={() => setEscaneando(false)} onActualizado={actualizar} />
       <EditarProductoModal
         item={editando}
         onCerrar={() => setEditando(null)}

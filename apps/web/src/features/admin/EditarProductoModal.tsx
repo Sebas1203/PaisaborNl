@@ -20,6 +20,7 @@ export function EditarProductoModal({
         <FormularioItem
           key={item.id}
           inicial={item}
+          imagenActual={item.imagen}
           textoGuardar="Guardar cambios"
           onCancelar={onCerrar}
           onGuardar={async (datos) => onGuardado(await inventarioService.editar(item.id, datos))}

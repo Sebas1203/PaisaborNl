@@ -11,6 +11,11 @@ export function ItemImage({ src, alt, className = '' }: { src?: string; alt: str
   const [failed, setFailed] = useState(!src);
   const ref = useRef<HTMLImageElement>(null);
 
+  // Una foto nueva (por ejemplo la que se acaba de subir) se vuelve a intentar aunque la anterior fallara
+  useEffect(() => {
+    setFailed(!src);
+  }, [src]);
+
   useEffect(() => {
     // si la imagen falló antes de hidratar, onError no se dispara
     const img = ref.current;

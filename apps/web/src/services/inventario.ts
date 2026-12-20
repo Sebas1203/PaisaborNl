@@ -1,7 +1,9 @@
 // Inventario (productos y platos del menú con su stock): interfaz + implementación mock.
-// Con Supabase: tabla productos con RLS (lectura pública, escritura solo admin).
+// Con Supabase: services/supabase/inventario.ts (tablas producto y menu con RLS: lectura pública,
+// escritura solo administradoras; fotos en el bucket "catalogo" de Storage).
 
 import { BTW_RATE } from '@/config/fiscal';
+import { CATEGORIAS_MENU, FOTO_MAX_MB, FOTO_TIPOS } from '@/config/inventario';
 import { ServiceError } from './errores';
 import { CLAVES, copia, espera, guardar, leer } from './mock/almacen';
 import { semillaInventario } from './mock/semilla';
@@ -16,10 +18,14 @@ export interface InventarioService {
   cambiarDisponibilidad(id: string, disponible: boolean): Promise<ItemInventario>;
   /** Suma (entrada) o resta (salida) unidades; el stock nunca queda negativo */
   ajustarStock(id: string, cantidad: number): Promise<ItemInventario>;
+  /** Producto con ese código de barras (lo lee la pistola del panel), o null */
+  buscarPorCodigo(codigo: string): Promise<ItemInventario | null>;
 }
 
-const CATEGORIAS_MENU: CategoriaInventario[] = ['platos', 'especiales'];
 const CATEGORIAS: CategoriaInventario[] = [...CATEGORIAS_MENU, 'fritos', 'empanadas', 'bebidas'];
+
+/** Misma regla que la base (producto_codigo_barras_formato): lo que teclea una pistola lectora */
+export const CODIGO_BARRAS = /^[0-9A-Za-z-]{4,64}$/;
 
 /** Validación compartida con los formularios. parcial: solo valida los campos presentes */
 export function validarItem(datos: Partial<DatosItemInventario>, parcial = false): string | null {
@@ -29,8 +35,18 @@ export function validarItem(datos: Partial<DatosItemInventario>, parcial = false
     return 'Elige una categoría.';
   if (falta(datos.precio) || (datos.precio !== undefined && !(Number.isFinite(datos.precio) && datos.precio > 0)))
     return 'El precio debe ser mayor que 0.';
-  if (falta(datos.stock) || (datos.stock !== undefined && !(Number.isInteger(datos.stock) && datos.stock >= 0)))
-    return 'El stock debe ser un número entero igual o mayor que 0.';
+  // null = sin control de stock
+  if (datos.stock !== undefined && datos.stock !== null && !(Number.isInteger(datos.stock) && datos.stock >= 0))
+    return 'El stock debe ser un número entero igual o mayor que 0 (o vacío si no llevas el stock).';
+  if (datos.codigoBarras && !CODIGO_BARRAS.test(datos.codigoBarras.trim()))
+    return 'El código de barras solo puede tener números, letras o guiones (de 4 a 64).';
+  return datos.foto ? validarFoto(datos.foto) : null;
+}
+
+/** Misma regla que el bucket de Storage: JPEG, PNG o WebP de hasta FOTO_MAX_MB */
+export function validarFoto(foto: File): string | null {
+  if (!FOTO_TIPOS.includes(foto.type)) return 'La foto debe ser JPEG, PNG o WebP.';
+  if (foto.size > FOTO_MAX_MB * 1024 * 1024) return `La foto no puede pasar de ${FOTO_MAX_MB} MB.`;
   return null;
 }
 
@@ -38,7 +54,7 @@ export function validarItem(datos: Partial<DatosItemInventario>, parcial = false
 
 const tabla = () => leer<ItemInventario[]>(CLAVES.inventario, semillaInventario);
 
-function slug(texto: string): string {
+export function slug(texto: string): string {
   return texto
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
@@ -59,22 +75,28 @@ function buscar(lista: ItemInventario[], id: string): ItemInventario {
   return item;
 }
 
+/** MOCK: sin almacén donde subirla, la foto elegida se ve mientras dure la sesión del navegador */
+const fotoLocal = (foto: File) => URL.createObjectURL(foto);
+
 /** Ítems del inventario sin retardo: lo usa el mock de pedidos para precios y disponibilidad */
 export const leerInventarioMock = () => copia(tabla());
 
 /**
  * Descuenta el stock de las líneas de un pedido. Si alguna no alcanza, no descuenta nada
- * y lanza el error. Con Supabase será una función SQL dentro de la misma transacción.
+ * y lanza el error. Los ítems sin control de stock (null) no descuentan.
  */
 export function descontarStockMock(lineas: LineaPedido[]): void {
   const lista = tabla();
   const faltantes = lineas.flatMap(({ id, cantidad }) => {
     const item = lista.find((i) => i.id === id);
     if (!item) return [`${id} (no está en el inventario)`];
-    return item.stock < cantidad ? [`${item.nombre} (quedan ${item.stock}, se piden ${cantidad})`] : [];
+    return item.stock !== null && item.stock < cantidad ? [`${item.nombre} (quedan ${item.stock}, se piden ${cantidad})`] : [];
   });
   if (faltantes.length) throw new ServiceError(`Stock insuficiente: ${faltantes.join('; ')}.`);
-  for (const { id, cantidad } of lineas) buscar(lista, id).stock -= cantidad;
+  for (const { id, cantidad } of lineas) {
+    const item = buscar(lista, id);
+    if (item.stock !== null) item.stock -= cantidad;
+  }
   guardar(CLAVES.inventario, lista);
 }
 
@@ -103,11 +125,13 @@ export const mockInventarioService: InventarioService = {
       precio: datos.precio,
       btw: BTW_RATE,
       disponible: datos.disponible,
-      stock: datos.stock,
+      stock: CATEGORIAS_MENU.includes(datos.categoria) ? null : datos.stock,
       descripcion: datos.descripcion?.trim() || undefined,
+      codigoBarras: CATEGORIAS_MENU.includes(datos.categoria) ? undefined : datos.codigoBarras?.trim() || undefined,
     } as ItemInventario;
+    if (item.codigoBarras && lista.some((i) => i.codigoBarras === item.codigoBarras)) throw new ServiceError('Ese código de barras ya es de otro producto.');
     aplicarCategoria(item, datos.categoria);
-    item.imagen = `/images/${item.tipo === 'menu' ? 'menu' : 'productos'}/${id}.jpg`;
+    item.imagen = datos.foto ? fotoLocal(datos.foto) : `/images/${item.tipo === 'menu' ? 'menu' : 'productos'}/${id}.jpg`;
     lista.push(item);
     guardar(CLAVES.inventario, lista);
     return copia(item);
@@ -124,10 +148,16 @@ export const mockInventarioService: InventarioService = {
       item.precio = cambios.precio;
       item.precioEstimado = undefined;
     }
-    if (cambios.stock !== undefined) item.stock = cambios.stock;
+    if (cambios.stock !== undefined && item.tipo === 'producto') item.stock = cambios.stock;
     if (cambios.descripcion !== undefined) item.descripcion = cambios.descripcion.trim() || undefined;
     if (cambios.disponible !== undefined) item.disponible = cambios.disponible;
     if (cambios.categoria !== undefined) aplicarCategoria(item, cambios.categoria);
+    if (cambios.foto) item.imagen = fotoLocal(cambios.foto);
+    if (cambios.codigoBarras !== undefined && item.tipo === 'producto') {
+      const codigo = cambios.codigoBarras?.trim() || undefined;
+      if (codigo && lista.some((i) => i.id !== id && i.codigoBarras === codigo)) throw new ServiceError('Ese código de barras ya es de otro producto.');
+      item.codigoBarras = codigo;
+    }
     guardar(CLAVES.inventario, lista);
     return copia(item);
   },
@@ -146,9 +176,15 @@ export const mockInventarioService: InventarioService = {
     if (!Number.isInteger(cantidad) || cantidad === 0) throw new ServiceError('Indica un número entero de unidades distinto de 0.');
     const lista = tabla();
     const item = buscar(lista, id);
+    if (item.stock === null) throw new ServiceError('Este producto no lleva control de stock. Edítalo para indicar las unidades.');
     if (item.stock + cantidad < 0) throw new ServiceError(`El stock no puede quedar en negativo (quedan ${item.stock}).`);
     item.stock += cantidad;
     guardar(CLAVES.inventario, lista);
     return copia(item);
+  },
+
+  async buscarPorCodigo(codigo) {
+    await espera();
+    return copia(tabla().find((i) => i.codigoBarras === codigo.trim()) ?? null);
   },
 };

@@ -115,6 +115,27 @@ function correoCancelada(r: FilaReserva) {
   };
 }
 
+function correoRealizada(r: FilaReserva) {
+  return {
+    asunto: `Gracias por celebrar con nosotros: reserva ${r.codigo}`,
+    texto: [
+      `Hola ${r.nombre_contacto ?? ''}:`.replace(' :', ':'),
+      '',
+      `Tu reserva de catering ${r.codigo} del ${fechaDe(r)} ya está completada.`,
+      '',
+      'Gracias por dejarnos ser parte de tu evento. Esperamos que tú y tus invitados hayáis disfrutado de la comida.',
+      '',
+      'Si quieres contarnos qué tal fue o preparar tu próximo evento, responde a este correo.',
+    ].join('\n'),
+  };
+}
+
+const AVISOS: Record<EstadoPanel, (r: FilaReserva) => { asunto: string; texto: string }> = {
+  confirmada: correoConfirmada,
+  realizada: correoRealizada,
+  cancelada: correoCancelada,
+};
+
 export function rutasReservas(app: FastifyInstance, ctx: Contexto) {
   // Todas las reservas de catering, de la fecha de evento más lejana a la más antigua
   app.get('/admin/reservas', async (request) => {
@@ -153,10 +174,8 @@ export function rutasReservas(app: FastifyInstance, ctx: Contexto) {
     });
 
     // Aviso al cliente (después de guardar: un correo que falla no deshace el cambio)
-    const aviso = estado === 'confirmada' ? correoConfirmada(reserva) : estado === 'cancelada' ? correoCancelada(reserva) : null;
-    if (aviso) {
-      await ctx.correo.enviar(reserva.email_contacto, aviso.asunto, aviso.texto, { responderA: ctx.config.EMAIL_AVISOS });
-    }
+    const aviso = AVISOS[estado](reserva);
+    await ctx.correo.enviar(reserva.email_contacto, aviso.asunto, aviso.texto, { responderA: ctx.config.EMAIL_AVISOS });
     return reserva;
   });
 }

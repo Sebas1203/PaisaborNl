@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { LineasCatering, TotalesCatering } from '@/components/catering/DesgloseCatering';
 import { AvisoError, EstadoError, EstadoVacio, Skeleton } from '@/components/ui/Estados';
 import { ConfirmDialog } from '@/components/ui/Modal';
+import { API_ACTIVA } from '@/config/api';
 import { useCarga } from '@/hooks/useCarga';
 import { formatFechaEvento } from '@/lib/catering';
 import { formatEUR, formatFecha, formatFechaHora, RESERVATION_STATUS_LABELS, TIPO_EVENTO_LABELS } from '@/lib/format';
@@ -114,7 +115,9 @@ function DetalleReserva({ reserva, onActualizada, onCerrar }: { reserva: Reserva
       <ConfirmDialog
         abierto={confirmarCancelar}
         titulo={`¿Cancelar la reserva ${reserva.codigo}?`}
-        mensaje="La reserva pasará a «Cancelada» y no se podrá reactivar. Avisa al cliente por su contacto."
+        mensaje={`La reserva pasará a «Cancelada» y no se podrá reactivar. ${
+          API_ACTIVA ? 'El cliente recibirá un correo avisándole.' : 'Avisa al cliente por su contacto.'
+        }`}
         textoConfirmar="Sí, cancelar reserva"
         peligro
         procesando={procesando}

@@ -14,6 +14,7 @@ import { rutasAdmin } from './rutas/admin.js';
 import { rutasCatering } from './rutas/catering.js';
 import { rutasPagos } from './rutas/pagos.js';
 import { rutasPedidos } from './rutas/pedidos.js';
+import { rutasReservas } from './rutas/reservas.js';
 
 /** Lo que necesitan las rutas: se crea una vez al arrancar. */
 export interface Contexto {
@@ -55,6 +56,7 @@ export async function crearApp(config: Config) {
   rutasCatering(app, ctx);
   rutasPagos(app, ctx);
   rutasAdmin(app, ctx);
+  rutasReservas(app, ctx);
 
   return app;
 }

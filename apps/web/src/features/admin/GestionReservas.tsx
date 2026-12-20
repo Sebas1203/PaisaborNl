@@ -74,7 +74,7 @@ function DetalleReserva({ reserva, onActualizada, onCerrar }: { reserva: Reserva
         {dato('Fecha del evento', formatFechaEvento(reserva.fecha))}
         {dato('Hora', reserva.hora ? `${reserva.hora} h` : 'Por confirmar')}
         {dato('Invitados', `${reserva.invitados} (${porciones(reserva)} porciones)`)}
-        {dato('Tipo de evento', TIPO_EVENTO_LABELS[reserva.tipoEvento])}
+        {dato('Tipo de evento', reserva.tipoEventoTexto ?? TIPO_EVENTO_LABELS[reserva.tipoEvento])}
         {dato('Lugar', reserva.codigoPostal ? `${reserva.codigoPostal} ${reserva.ciudad}` : reserva.ciudad)}
       </div>
       <section className="bg-surface-container rounded-xl p-4 space-y-4">
@@ -174,7 +174,7 @@ export function GestionReservas() {
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">
                     {formatFecha(r.fecha)}
-                    <span className="block text-[11px] text-on-surface-variant">{TIPO_EVENTO_LABELS[r.tipoEvento]}</span>
+                    <span className="block text-[11px] text-on-surface-variant">{r.tipoEventoTexto ?? TIPO_EVENTO_LABELS[r.tipoEvento]}</span>
                   </td>
                   <td className="px-4 py-3">
                     <span className="block max-w-[14rem] truncate">{r.items.map((i) => `${i.nombre} ×${i.cantidad}`).join(', ')}</span>

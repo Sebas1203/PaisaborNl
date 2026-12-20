@@ -172,6 +172,8 @@ export interface Reserva {
   /** Fecha y hora ISO de la solicitud */
   creada: string;
   tipoEvento: TipoEvento;
+  /** Texto tal como llegó si no es uno de los tipos conocidos (reservas antiguas o de prueba) */
+  tipoEventoTexto?: string;
   invitados: number;
   /** Fecha del evento (YYYY-MM-DD) */
   fecha: string;

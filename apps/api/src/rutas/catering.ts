@@ -132,6 +132,9 @@ export function rutasCatering(app: FastifyInstance, ctx: Contexto) {
         ],
       );
       const creada = rows[0]!;
+      if (d.hora_por_confirmar) {
+        await c.query('update public.pedido set hora_por_confirmar = true where id_pedido = $1', [creada.id_pedido]);
+      }
       const detalle = await c.query<LineaReserva>(
         `select nombre, cantidad, precio_unitario, precio_estimado
            from public.detalle_pedido where id_pedido = $1 order by id_detalle_pedido`,

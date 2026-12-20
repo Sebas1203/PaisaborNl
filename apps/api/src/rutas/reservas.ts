@@ -1,0 +1,95 @@
+// Panel de administración: reservas de catering (pedidos con tipo_pedido = 'catering').
+// El panel trabaja con cuatro estados (pendiente, confirmada, realizada, cancelada); aquí se
+// traducen a los estados de pedido de la base y se validan las transiciones.
+import type { FastifyInstance } from 'fastify';
+import type pg from 'pg';
+import { z } from 'zod';
+import type { Contexto } from '../app.js';
+import { exigirAdmin } from '../auth.js';
+import { enTransaccion } from '../db.js';
+import { ErrorHttp } from '../errores.js';
+import { EsquemaId } from './pedidos.js';
+
+/** Estado del panel -> estado de pedido en la base */
+const A_BASE = { confirmada: 'confirmado', realizada: 'entregado', cancelada: 'cancelado' } as const;
+type EstadoPanel = keyof typeof A_BASE;
+
+/** Desde qué estados de la base se puede pasar a cada estado del panel */
+const DESDE: Record<EstadoPanel, string[]> = {
+  confirmada: ['pendiente'],
+  realizada: ['confirmado', 'en_preparacion', 'listo', 'enviado'],
+  cancelada: ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'enviado'],
+};
+
+/** Estado de la base tal como lo nombra el panel (para los mensajes de error) */
+const COMO_PANEL: Record<string, string> = {
+  pendiente: 'pendiente',
+  confirmado: 'confirmada',
+  en_preparacion: 'confirmada',
+  listo: 'confirmada',
+  enviado: 'confirmada',
+  entregado: 'realizada',
+  cancelado: 'cancelada',
+};
+
+const EsquemaCambio =z.object({ estado: z.enum(['confirmada', 'realizada', 'cancelada']) });
+
+const SELECT_RESERVAS = `
+  select p.id_pedido, p.codigo, e.codigo as estado, p.fecha_pedido, p.tipo_evento, p.numero_personas,
+         p.fecha_evento, p.hora_por_confirmar, p.ubicacion_evento, p.nombre_contacto, p.email_contacto,
+         p.telefono_contacto, p.notas, p.subtotal, p.base, p.iva, p.total, p.hay_precio_estimado,
+         coalesce((
+           select json_agg(json_build_object(
+                    'slug', coalesce(m.slug, pr.slug), 'nombre', d.nombre, 'cantidad', d.cantidad,
+                    'precio_unitario', d.precio_unitario, 'precio_estimado', d.precio_estimado)
+                  order by d.id_detalle_pedido)
+             from public.detalle_pedido d
+             left join public.menu m on m.id_menu = d.id_menu
+             left join public.producto pr on pr.id_producto = d.id_producto
+            where d.id_pedido = p.id_pedido), '[]'::json) as items
+    from public.pedido p join public.estado_pedido e using (id_estado_pedido)
+   where p.tipo_pedido = 'catering'`;
+
+async function leerReserva(c: pg.PoolClient, id: number) {
+  const { rows } = await c.query(`${SELECT_RESERVAS} and p.id_pedido = $1`, [id]);
+  return rows[0];
+}
+
+export function rutasReservas(app: FastifyInstance, ctx: Contexto) {
+  // Todas las reservas de catering, de la fecha de evento más lejana a la más antigua
+  app.get('/admin/reservas', async (request) => {
+    const admin = await exigirAdmin(ctx.db, request);
+    return enTransaccion(ctx.db, admin.id, async (c) => {
+      const { rows } = await c.query(`${SELECT_RESERVAS} order by p.fecha_evento desc, p.id_pedido desc limit 500`);
+      return rows;
+    });
+  });
+
+  // Confirmar, marcar como realizada o cancelar una reserva. Devuelve la reserva actualizada.
+  app.patch('/admin/reservas/:id/estado', async (request) => {
+    const admin = await exigirAdmin(ctx.db, request);
+    const { id } = EsquemaId.parse(request.params);
+    const { estado } = EsquemaCambio.parse(request.body);
+    return enTransaccion(ctx.db, admin.id, async (c) => {
+      const { rows } = await c.query<{ estado: string }>(
+        `select e.codigo as estado
+           from public.pedido p join public.estado_pedido e using (id_estado_pedido)
+          where p.id_pedido = $1 and p.tipo_pedido = 'catering'
+          for update of p`,
+        [id],
+      );
+      const actual = rows[0];
+      if (!actual) throw new ErrorHttp(404, 'Reserva no encontrada');
+      if (!DESDE[estado].includes(actual.estado)) {
+        throw new ErrorHttp(409, `La reserva ya está ${COMO_PANEL[actual.estado] ?? actual.estado} y no se puede marcar como ${estado}.`);
+      }
+      await c.query(
+        `update public.pedido
+            set id_estado_pedido = (select id_estado_pedido from public.estado_pedido where codigo = $2)
+          where id_pedido = $1`,
+        [id, A_BASE[estado]],
+      );
+      return leerReserva(c, id);
+    });
+  });
+}

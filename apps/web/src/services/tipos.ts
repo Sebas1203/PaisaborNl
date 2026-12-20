@@ -144,7 +144,7 @@ export interface DatosItemInventario {
 
 export type ReservationStatus = 'pendiente' | 'confirmada' | 'cancelada' | 'realizada';
 
-export type TipoEvento = 'corporativo' | 'cumpleanos' | 'boda' | 'privado' | 'comunitario' | 'otro';
+export type TipoEvento = 'corporativo' | 'cumpleanos' | 'boda' | 'privado' | 'comunitario' | 'quinceanera' | 'baby-shower' | 'otro';
 
 /** Línea de una reserva: copia nombre y precio del momento de la solicitud (snapshot) */
 export interface LineaReserva {

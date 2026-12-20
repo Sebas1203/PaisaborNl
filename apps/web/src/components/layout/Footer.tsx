@@ -19,7 +19,7 @@ export function Footer() {
         </address>
       </div>
       <div className="font-body text-label-sm text-primary text-center">
-        © 2024 Paisabor. El sabor de casa en Ámsterdam.
+        © {new Date().getFullYear()} Paisabor. El sabor de casa en Ámsterdam.
       </div>
       <div className="flex flex-col items-center md:items-end gap-3">
         <a

@@ -16,7 +16,7 @@ const inputClass =
 const labelClass = 'text-xs font-label uppercase tracking-wider font-semibold text-primary';
 const FRANJAS = ['12:00', '14:00', '17:00', '19:30'];
 const PRESETS = [15, 25, 40, 60];
-const SUGERENCIAS = ['3 opciones vegetarianas', 'Alergia al maní'];
+const SUGERENCIAS = ['Necesitamos 3 opciones vegetarianas para los invitados', 'Alergia al maní'];
 
 function Paso({ numero, titulo, extra, children }: { numero: number; titulo: string; extra?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -57,9 +57,9 @@ export default function CateringReservarPage() {
                 <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-secondary/10 text-secondary text-xs font-label uppercase tracking-widest font-semibold">
                   <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span> Eventos &amp; Celebraciones en Ámsterdam
                 </div>
-                <h1 className="font-headline text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-primary leading-tight">Reservar Menú de Catering</h1>
+                <h1 className="font-headline text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-primary leading-tight">Arma tu menú de catering</h1>
                 <p className="font-body text-base lg:text-lg text-on-surface-variant font-normal leading-relaxed">
-                  Elige uno o varios platos, indica las porciones de cada uno y te enviamos el presupuesto final.
+                  Elige uno o varios platos, indica las porciones de cada uno y te enviamos una propuesta con menú y precio. Sin compromiso.
                 </p>
               </div>
               <div className="flex items-center gap-1.5 bg-surface-container-low px-3 py-1.5 rounded-lg text-xs font-label text-on-surface-variant self-start md:self-end">
@@ -76,7 +76,7 @@ export default function CateringReservarPage() {
                   <ErrorCampo id="items-error" mensaje={errores.items} />
                 </Paso>
 
-                <Paso numero={2} titulo="Fecha & Hora del Evento">
+                <Paso numero={2} titulo="Fecha y hora del evento">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="flex flex-col gap-1.5">
                       <label className={labelClass} htmlFor="event-date">
@@ -102,7 +102,7 @@ export default function CateringReservarPage() {
                   </div>
                 </Paso>
 
-                <Paso numero={3} titulo="Número de Invitados">
+                <Paso numero={3} titulo="Número de invitados">
                   <div className="bg-surface-container-low p-5 rounded-xl space-y-3">
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
                       <input
@@ -126,7 +126,7 @@ export default function CateringReservarPage() {
                               borrador.invitados === n ? 'bg-secondary text-on-secondary shadow-xs' : 'bg-surface-container hover:bg-primary hover:text-on-primary text-primary'
                             }`}
                           >
-                            {n} pax
+                            {n} personas
                           </button>
                         ))}
                       </div>
@@ -135,7 +135,7 @@ export default function CateringReservarPage() {
                   </div>
                 </Paso>
 
-                <Paso numero={4} titulo="Evento y Lugar">
+                <Paso numero={4} titulo="Cuéntanos sobre tu evento">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="flex flex-col gap-1.5">
                       <label className={labelClass} htmlFor="event-type">
@@ -166,10 +166,10 @@ export default function CateringReservarPage() {
                       <ErrorCampo id="codigoPostal-error" mensaje={errores.codigoPostal} />
                     </div>
                   </div>
-                  <p className="text-[11px] text-on-surface-variant">La dirección exacta y la logística de entrega se confirman con el presupuesto.</p>
+                  <p className="text-[11px] text-on-surface-variant">La dirección exacta del evento y la entrega se acuerdan contigo junto con el presupuesto.</p>
                 </Paso>
 
-                <Paso numero={5} titulo="Tus Datos de Contacto">
+                <Paso numero={5} titulo="Tus datos de contacto">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="flex flex-col gap-1.5">
                       <label className={labelClass} htmlFor="client-name">
@@ -195,12 +195,12 @@ export default function CateringReservarPage() {
                   </div>
                 </Paso>
 
-                <Paso numero={6} titulo="Observaciones & Requerimientos Especiales">
+                <Paso numero={6} titulo="Alergias y peticiones especiales">
                   <textarea
                     className={`${inputClass} rounded-xl p-4 leading-relaxed`}
                     id="dietary-notes"
                     rows={4}
-                    placeholder="Indícanos alergias (gluten, frutos secos, mariscos), opciones vegetarianas o cualquier detalle de tu evento…"
+                    placeholder="Cuéntanos si hay alergias o intolerancias (gluten, frutos secos, mariscos…), opciones vegetarianas o veganas, o cualquier detalle del evento."
                     value={borrador.comentarios}
                     onChange={(e) => actualizar({ comentarios: e.target.value })}
                   />

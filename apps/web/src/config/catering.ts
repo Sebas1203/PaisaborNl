@@ -18,6 +18,8 @@ export const TIPOS_EVENTO: { id: TipoEvento; nombre: string }[] = [
   { id: 'boda', nombre: 'Boda / compromiso' },
   { id: 'privado', nombre: 'Cena privada / amigos' },
   { id: 'comunitario', nombre: 'Festival / evento comunitario' },
+  { id: 'quinceanera', nombre: 'Quinceañera' },
+  { id: 'baby-shower', nombre: 'Baby shower / bautizo' },
   { id: 'otro', nombre: 'Otro' },
 ];
 

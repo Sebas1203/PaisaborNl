@@ -34,6 +34,8 @@ export const TIPO_EVENTO_LABELS: Record<TipoEvento, string> = {
   boda: 'Boda',
   privado: 'Privado',
   comunitario: 'Comunitario',
+  quinceanera: 'Quinceañera',
+  'baby-shower': 'Baby shower / bautizo',
   otro: 'Otro',
 };
 

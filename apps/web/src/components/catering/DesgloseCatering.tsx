@@ -68,8 +68,8 @@ export function TotalesCatering({ totales, estimado }: { totales: Totales; estim
         <span className="font-medium text-primary">{formatEUR(totales.subtotal)}</span>
       </div>
       <div className={`${fila} text-on-surface-variant`}>
-        <span>Logística y transporte:</span>
-        <span className="font-medium text-primary">Por confirmar</span>
+        <span>Entrega:</span>
+        <span className="font-medium text-primary">Se indica en la propuesta</span>
       </div>
       <div className={`${fila} text-[11px] text-on-surface-variant`}>
         <span>Base sin IVA:</span>
@@ -81,7 +81,7 @@ export function TotalesCatering({ totales, estimado }: { totales: Totales; estim
       </div>
       <div className="pt-4 mt-2 border-t border-outline-variant/20 flex items-end justify-between">
         <div className="flex flex-col">
-          <span className="text-xs uppercase tracking-wider font-label font-bold text-primary">Total estimado</span>
+          <span className="text-xs uppercase tracking-wider font-label font-bold text-primary">{estimado ? 'Total estimado' : 'Total'}</span>
           <span className="text-[10px] text-on-surface-variant">
             {IVA_INCLUIDO}
             {estimado ? ' · incluye precios estimados' : ''}

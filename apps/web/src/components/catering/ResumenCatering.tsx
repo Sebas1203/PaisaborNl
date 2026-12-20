@@ -39,8 +39,8 @@ export function ResumenCatering({ onEnviar, enviando, error }: { onEnviar: () =>
       <div className="absolute -right-12 -top-12 w-40 h-40 bg-secondary/5 rounded-full pointer-events-none"></div>
       <div className="flex items-center justify-between pb-5 border-b border-outline-variant/20">
         <div className="flex flex-col">
-          <span className="text-[10px] font-label font-bold uppercase tracking-widest text-secondary">Cotización inmediata</span>
-          <h3 className="font-headline text-xl font-bold text-primary">Resumen del Catering</h3>
+          <span className="text-[10px] font-label font-bold uppercase tracking-widest text-secondary">Sin compromiso</span>
+          <h3 className="font-headline text-xl font-bold text-primary">Resumen de tu catering</h3>
         </div>
         <div className="w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-xs">
           <span className="material-symbols-outlined text-secondary">receipt_long</span>
@@ -48,7 +48,7 @@ export function ResumenCatering({ onEnviar, enviando, error }: { onEnviar: () =>
       </div>
       <div className="py-6 space-y-4">
         {sinPlatos ? (
-          <p className="text-sm text-on-surface-variant text-center py-4">Aún no has elegido platos.</p>
+          <p className="text-sm text-on-surface-variant text-center py-4">Elige un plato para ver tu resumen.</p>
         ) : (
           <>
             <LineasCatering lineas={lineas.map((l) => ({ nombre: l.item.nombre, cantidad: l.cantidad, precioUnit: l.item.precio, precioEstimado: l.item.precioEstimado }))} />
@@ -64,7 +64,7 @@ export function ResumenCatering({ onEnviar, enviando, error }: { onEnviar: () =>
         <span className="material-symbols-outlined text-secondary text-lg shrink-0 mt-0.5">verified</span>
         <div>
           <strong className="text-primary font-medium">Revisión de disponibilidad:</strong> al enviar la solicitud revisamos la disponibilidad y la logística y te
-          respondemos {textoRespuesta()}. <em>No se realiza ningún cobro en este paso.</em>
+          respondemos {textoRespuesta()}. <em>No pagas nada en este paso.</em>
         </div>
       </div>
       <div className="mt-4">
@@ -76,7 +76,7 @@ export function ResumenCatering({ onEnviar, enviando, error }: { onEnviar: () =>
         disabled={sinPlatos || enviando}
         className="mt-4 w-full bg-primary hover:bg-primary-container text-on-primary py-4 px-6 rounded-xl font-headline font-bold text-sm tracking-wide flex items-center justify-center gap-3 shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        <span>{enviando ? 'Enviando solicitud…' : 'Solicitar Reserva de Catering'}</span>
+        <span>{enviando ? 'Enviando solicitud…' : 'Enviar solicitud de presupuesto'}</span>
         <span className="material-symbols-outlined text-lg">arrow_forward</span>
       </button>
     </div>

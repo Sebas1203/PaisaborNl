@@ -1,5 +1,6 @@
 // Generado por scripts/stitch-to-next.mjs desde docs/diseno-stitch/pantallas/catering_paisabor
 /* eslint-disable @next/next/no-img-element */
+import type { Metadata } from 'next';
 import { ItemImage } from '@/components/ItemImage';
 import { Suspense } from 'react';
 import { AvisoCatering } from '@/features/catering/AvisoCatering';
@@ -8,9 +9,15 @@ import { FormularioPresupuesto } from '@/features/catering/FormularioPresupuesto
 import { PLATOS } from '@/data';
 import { formatEUR, IVA_INCLUIDO } from '@/lib/format';
 import { whatsappLink, WHATSAPP_DISPLAY } from '@/config/contact';
-import { textoAnticipacion, textoRespuesta } from '@/config/catering';
+import { CATERING_MAX_PORCIONES, textoRespuesta } from '@/config/catering';
 
 const PLATOS_CATERING = PLATOS.filter((plato) => plato.disponible);
+
+export const metadata: Metadata = {
+  title: 'Catering colombiano en Ámsterdam para eventos y empresas | Paisabor',
+  description:
+    'Catering de cocina antioqueña en Ámsterdam: bandeja paisa, empanadas, fritos y bebidas. Pide tu presupuesto para bodas, empresas y celebraciones.',
+};
 
 export default function CateringPage() {
   return (
@@ -32,17 +39,17 @@ export default function CateringPage() {
                   {' '}Servicio en Ámsterdam
                 </div>
                 <h1 className="font-headline font-bold text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-tight text-surface-bright leading-[1.12]">
-                  Catering Auténtico Colombiano para tus Eventos y Empresas en Ámsterdam
+                  El sabor de Colombia en tu evento
                 </h1>
                 <p className="text-base sm:text-lg text-primary-fixed leading-relaxed max-w-2xl font-light">
-                  Llevamos la calidez, la tradición y los sabores de nuestra tierra a celebraciones corporativas, bodas, fiestas y reuniones privadas en Ámsterdam.
+                  Catering colombiano en Ámsterdam para eventos de empresa, bodas y celebraciones privadas. Cuéntanos la fecha y el número de invitados y te preparamos una propuesta a medida.
                 </p>
                 <div className="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
                   <a className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg bg-secondary hover:bg-secondary/90 text-on-secondary font-medium tracking-wide transition-all duration-200 shadow-lg shadow-black/20 hover:-translate-y-0.5" href="#cotizador">
                     <span className="material-symbols-outlined text-xl">
                       restaurant
                     </span>
-                    {' '}Cotizar Servicio de Catering
+                    {' '}Pedir presupuesto para mi evento
                   </a>
                 </div>
                 {/* Solo datos que salen del propio catálogo o del flujo; nada de cifras del negocio sin confirmar */}
@@ -53,25 +60,25 @@ export default function CateringPage() {
                     </span>
                     {' '}
                     <span className="text-xs text-outline-variant leading-tight block">
-                      Platos típicos para elegir
+                      platos típicos y especiales para elegir
                     </span>
                   </div>
                   <div className="space-y-1">
                     <span className="font-headline font-bold text-2xl text-secondary-container block">
-                      Varios
+                      Hasta {CATERING_MAX_PORCIONES}
                     </span>
                     {' '}
                     <span className="text-xs text-outline-variant leading-tight block">
-                      Platos y porciones en una sola solicitud
+                      porciones como máximo por plato
                     </span>
                   </div>
                   <div className="space-y-1">
                     <span className="font-headline font-bold text-2xl text-secondary-container block">
-                      Pendiente
+                      Sin compromiso
                     </span>
                     {' '}
                     <span className="text-xs text-outline-variant leading-tight block">
-                      Tu solicitud queda pendiente hasta que la confirmemos
+                      Enviar la solicitud no te compromete a nada
                     </span>
                   </div>
                 </div>
@@ -89,10 +96,10 @@ export default function CateringPage() {
                     </div>
                     <div>
                       <p className="font-headline font-bold text-sm text-primary">
-                        Receta tradicional antioqueña
+                        Sabor antioqueño, hecho en casa
                       </p>
                       <p className="text-xs text-on-surface-variant">
-                        Los platos típicos de nuestro menú, para tu evento.
+                        Recetas de toda la vida, cocinadas por encargo para tu evento.
                       </p>
                     </div>
                   </div>
@@ -135,7 +142,7 @@ export default function CateringPage() {
                 </span>
                 {' '}
                 <span className="text-sm font-medium text-on-surface">
-                  Entrega y logística por confirmar
+                  Recogida en Sint Jorisstraat 4 o entrega a domicilio en Ámsterdam
                 </span>
               </div>
             </div>
@@ -144,7 +151,7 @@ export default function CateringPage() {
             <div className="max-w-7xl mx-auto space-y-14">
               <div className="max-w-3xl space-y-3">
                 <span className="text-xs font-label uppercase tracking-widest text-secondary font-bold">
-                  Nuestra Oferta Culinaria
+                  La carta para tu evento
                 </span>
                 <h2 className="font-headline font-bold text-3xl sm:text-4xl text-primary tracking-tight">
                   Lo que preparamos para tu evento
@@ -152,7 +159,7 @@ export default function CateringPage() {
                 <p className="text-on-surface-variant text-base leading-relaxed">
                   Platos típicos de nuestro menú, además de empanadas, fritos y bebidas. El presupuesto final se confirma según el número de invitados.
                 </p>
-                <p className="font-label text-xs uppercase tracking-widest text-on-surface-variant">Precios por plato · {IVA_INCLUIDO}</p>
+                <p className="font-label text-xs uppercase tracking-widest text-on-surface-variant">Precios por persona · {IVA_INCLUIDO}</p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
                 {PLATOS_CATERING.map((plato) => (
@@ -160,7 +167,7 @@ export default function CateringPage() {
                     <div className="relative bg-surface-container-low h-64 overflow-hidden">
                       <ItemImage src={plato.imagen} alt={plato.nombre} className="w-full h-full object-cover" />
                       <div className="absolute bottom-4 right-4 bg-primary/85 backdrop-blur-md text-surface-bright px-3 py-1 rounded-lg text-sm font-bold">
-                        {formatEUR(plato.precio)} <span className="text-xs font-normal text-primary-fixed">/ plato</span>
+                        {formatEUR(plato.precio)} <span className="text-xs font-normal text-primary-fixed">/ persona</span>
                       </div>
                     </div>
                     <div className="p-6 sm:p-8 flex flex-col flex-grow justify-between space-y-6">
@@ -179,10 +186,10 @@ export default function CateringPage() {
             <div className="max-w-7xl mx-auto space-y-16">
               <div className="text-center max-w-2xl mx-auto space-y-3">
                 <span className="text-xs font-label uppercase tracking-widest text-secondary font-bold">
-                  Sin Complicaciones
+                  Cómo funciona
                 </span>
                 <h2 className="font-headline font-bold text-3xl sm:text-4xl text-primary tracking-tight">
-                  ¿Cómo Funciona el Servicio de Paisabor?
+                  Así de fácil: tres pasos para tu catering
                 </h2>
                 <p className="text-on-surface-variant text-sm sm:text-base">
                   Así funciona una solicitud de catering, paso a paso.
@@ -205,10 +212,10 @@ export default function CateringPage() {
                     2
                   </div>
                   <h3 className="font-headline font-bold text-lg text-primary">
-                    Revisamos tu solicitud ({textoAnticipacion().toLowerCase()})
+                    Te enviamos tu propuesta
                   </h3>
                   <p className="text-sm text-on-surface-variant leading-relaxed">
-                    Revisamos la disponibilidad y la logística, confirmamos el número de invitados y te enviamos el presupuesto final {textoRespuesta()}.
+                    Revisamos la disponibilidad para tu fecha y te enviamos el menú y el precio final {textoRespuesta()}.
                   </p>
                 </div>
                 <div className="bg-surface-container-lowest p-8 rounded-xl shadow-xs relative flex flex-col space-y-4">
@@ -216,10 +223,10 @@ export default function CateringPage() {
                     3
                   </div>
                   <h3 className="font-headline font-bold text-lg text-primary">
-                    Entrega o recogida
+                    Recoges o te lo llevamos
                   </h3>
                   <p className="text-sm text-on-surface-variant leading-relaxed">
-                    Las opciones de entrega o recogida y la logística están por confirmar; las acordamos contigo junto con el presupuesto.
+                    Recogida gratuita en Sint Jorisstraat 4 o entrega a domicilio en Ámsterdam; la acordamos contigo al confirmar la reserva.
                   </p>
                 </div>
               </div>
@@ -236,7 +243,7 @@ export default function CateringPage() {
                     Arma el menú para tu evento
                   </h2>
                   <p className="text-on-surface-variant text-sm sm:text-base leading-relaxed">
-                    Completa el formulario y te enviaremos el presupuesto {textoRespuesta()}.
+                    Completa el formulario y recibe una propuesta con menú y precio, sin compromiso.
                   </p>
                   <div className="space-y-4 pt-4">
                     <div className="flex items-center gap-4 p-4 rounded-xl bg-surface-bright/70">
@@ -248,7 +255,7 @@ export default function CateringPage() {
                           Dónde
                         </p>
                         <p className="text-xs text-on-surface-variant">
-                          Zona de cobertura por confirmar. Indícanos la ciudad y el código postal del evento y te confirmamos si podemos llegar.
+                          De momento damos servicio en Ámsterdam. Indícanos tu código postal y te confirmamos la entrega.
                           {/* TODO (Diana): zona de cobertura del catering */}
                         </p>
                       </div>
@@ -292,32 +299,22 @@ export default function CateringPage() {
               </div>
             </div>
           </section>
-          <section className="w-full bg-surface-container-low py-20 px-6 lg:px-12">
-            <div className="max-w-3xl mx-auto text-center space-y-3">
-              <span className="text-xs font-label uppercase tracking-widest text-secondary font-bold">
-                Opiniones
-              </span>
-              <h2 className="font-headline font-bold text-2xl sm:text-3xl text-primary tracking-tight">
-                Próximamente: opiniones de nuestros clientes
-              </h2>
-            </div>
-          </section>
           <section className="w-full bg-surface py-16 px-6 lg:px-12">
             <div className="max-w-7xl mx-auto rounded-xl bg-surface-container-lowest p-8 md:p-10 shadow-xs flex flex-col md:flex-row items-center justify-between gap-8">
               <div className="space-y-2 max-w-xl">
                 <span className="text-xs font-label uppercase tracking-widest text-secondary font-bold">
-                  Nuestra cocina
+                  Cocina casera
                 </span>
                 <h3 className="font-headline font-bold text-2xl text-primary">
-                  Cocina en Ámsterdam
+                  Cocina casera en Ámsterdam
                 </h3>
                 <p className="text-sm text-on-surface-variant leading-relaxed">
-                  Nuestra cocina está en Ámsterdam y preparamos cada pedido con receta tradicional antioqueña.
+                  Cocinamos en Ámsterdam por encargo con recetas antioqueñas de toda la vida.
                 </p>
               </div>
               <div className="flex items-center gap-4 flex-shrink-0">
                 <a className="px-6 py-3 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-medium text-sm transition-colors duration-200" href="#cotizador">
-                  Reservar Fecha
+                  Pedir presupuesto para mi fecha
                 </a>
               </div>
             </div>

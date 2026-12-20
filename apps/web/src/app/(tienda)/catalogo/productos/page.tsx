@@ -13,6 +13,13 @@ const pillClass = (active: boolean) =>
     ? 'px-4 py-2 rounded-full font-label text-sm bg-primary text-on-primary'
     : 'px-4 py-2 rounded-full font-label text-sm bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest transition-colors';
 
+// Una línea bajo el título de cada categoría
+const DESCRIPCION_CATEGORIA: Record<CategoriaProductoId, string> = {
+  fritos: 'Crujientes para picar: papa rellena, almojábanas y buñuelos.',
+  empanadas: 'De carne, pollo, queso o vegetariana; fritas y hechas en casa.',
+  bebidas: 'Los refrescos de siempre: Pony Malta, Hit, Postobón y más.',
+};
+
 export default function ProductosPage() {
   const [filtro, setFiltro] = useState<CategoriaProductoId | null>(null);
   const categorias = CATEGORIAS_PRODUCTO.filter((c) => !filtro || c.id === filtro);
@@ -23,13 +30,16 @@ export default function ProductosPage() {
         <section className="mb-12 animate-fade-in-up">
           <div className="max-w-3xl">
             <h1 className="font-display text-5xl md:text-7xl font-black text-primary tracking-tighter leading-none mb-6">
-              Sabor Auténtico. <br /> <span className="text-secondary">En tu mesa.</span>
+              Sabor auténtico. <br /> <span className="text-secondary">En tu mesa.</span>
             </h1>
             <p className="font-body text-lg text-on-surface-variant max-w-xl leading-relaxed">
-              Fritos, empanadas y bebidas colombianas en Ámsterdam.
+              Fritos, empanadas y bebidas colombianas y latinas en Ámsterdam. Clásicos como la papa rellena, la almojábana o un buen buñuelo, para llevar a casa o compartir.
             </p>
             <p className="mt-2 font-label text-xs uppercase tracking-widest text-on-surface-variant">
               Precios en euros · {IVA_INCLUIDO}
+            </p>
+            <p className="mt-2 font-body text-sm text-on-surface-variant">
+              Recogida gratis en Sint Jorisstraat 4 · Entrega a domicilio en Ámsterdam: 10 € · Pide con al menos un día de antelación.
             </p>
           </div>
         </section>
@@ -52,7 +62,10 @@ export default function ProductosPage() {
         {categorias.map((categoria) => (
           <section key={categoria.id} className="mb-24">
             <div className="flex items-center justify-between mb-10 border-b border-surface-dim pb-4">
-              <h2 className="font-headline text-2xl md:text-3xl font-bold text-primary tracking-tight">{categoria.nombre}</h2>
+              <div>
+                <h2 className="font-headline text-2xl md:text-3xl font-bold text-primary tracking-tight">{categoria.nombre}</h2>
+                <p className="mt-2 text-sm text-on-surface-variant">{DESCRIPCION_CATEGORIA[categoria.id]}</p>
+              </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {productosPorCategoria(categoria.id)
@@ -100,7 +113,7 @@ function ProductoCard({ producto }: { producto: Producto }) {
           <span className="material-symbols-outlined text-[20px] transition-transform duration-300 group-hover/btn:scale-110">
             add_shopping_cart
           </span>{' '}
-          Añadir al Carrito
+          Añadir al carrito
         </AddToCartButton>
       </div>
     </article>

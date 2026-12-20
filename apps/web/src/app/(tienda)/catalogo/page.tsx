@@ -56,9 +56,9 @@ export default function CatalogoPage() {
     <div className="bg-surface font-body text-on-surface antialiased">
       <main className="pt-24 pb-32 md:pb-24 max-w-7xl mx-auto px-4 md:px-8">
         <header className="mb-12 text-center md:text-left mt-8">
-          <h1 className="font-display text-5xl md:text-6xl font-bold tracking-tight text-primary mb-4">Nuestro Catálogo</h1>
+          <h1 className="font-display text-5xl md:text-6xl font-bold tracking-tight text-primary mb-4">La despensa colombiana de Ámsterdam</h1>
           <p className="font-body text-lg text-on-surface-variant max-w-2xl">
-            Comida colombiana en Ámsterdam: platos típicos, especiales de fin de semana, fritos, empanadas y bebidas.
+            Comida colombiana en Ámsterdam: platos típicos, especiales de fin de semana, fritos, empanadas y bebidas. Pide online para recoger en Sint Jorisstraat 4 o recibir en casa.
           </p>
           <p className="mt-2 font-label text-xs uppercase tracking-[0.1em] text-on-surface-variant">
             Precios en euros · {IVA_INCLUIDO}
@@ -114,7 +114,7 @@ export default function CatalogoPage() {
           </aside>
           <div className="flex-grow">
             {items.length === 0 ? (
-              <p className="font-body text-on-surface-variant">No encontramos nada con esa búsqueda.</p>
+              <p className="font-body text-on-surface-variant">No encontramos nada para «{query}». Prueba con «empanada», «bebida» o «típico».</p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                 {featured && <FeaturedCard item={featured} onAdd={() => addItem(featured.id)} />}

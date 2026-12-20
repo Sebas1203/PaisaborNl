@@ -31,7 +31,7 @@ export function FormularioPresupuesto() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
           <label className={labelClass} htmlFor="event-type">
-            Tipo de Evento *
+            Tipo de evento *
           </label>
           <select className={inputClass} id="event-type" value={borrador.tipoEvento} onChange={(e) => actualizar({ tipoEvento: e.target.value as TipoEvento | '' })} {...invalido('tipoEvento')}>
             <option value="">Selecciona una opción</option>
@@ -45,7 +45,7 @@ export function FormularioPresupuesto() {
         </div>
         <div>
           <label className={labelClass} htmlFor="guest-count">
-            Número de Invitados *
+            Número de invitados *
           </label>
           <input
             className={inputClass}
@@ -64,7 +64,7 @@ export function FormularioPresupuesto() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
           <label className={labelClass} htmlFor="event-date">
-            Fecha Estimada *
+            Fecha del evento *
           </label>
           <input className={inputClass} id="event-date" type="date" min={hoyIso()} value={borrador.fecha} onChange={(e) => actualizar({ fecha: e.target.value })} {...invalido('fecha')} />
           <ErrorCampo id="fecha-error" mensaje={errores.fecha} />
@@ -88,7 +88,7 @@ export function FormularioPresupuesto() {
         <div className="flex items-center justify-between gap-3">
           <span className={labelClass.replace(' mb-2', '')}>Platos *</span>
           <Link href="/catering/reservar" className="text-xs font-semibold text-secondary hover:underline">
-            Ver más detalles y elegir platos
+            Ver los platos y ajustar porciones
           </Link>
         </div>
         <CateringMenuPicker compacto />
@@ -99,7 +99,7 @@ export function FormularioPresupuesto() {
             <strong className="text-primary">
               {estimado ? 'Total estimado' : 'Total'} {formatEUR(totales.total)}
             </strong>{' '}
-            ({IVA_INCLUIDO}, logística por confirmar)
+            ({IVA_INCLUIDO}; la entrega se calcula aparte)
           </p>
         )}
         <AvisoPorciones />
@@ -107,14 +107,14 @@ export function FormularioPresupuesto() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
           <label className={labelClass} htmlFor="client-name">
-            Nombre Completo *
+            Nombre y apellidos *
           </label>
           <input className={inputClass} id="client-name" autoComplete="name" value={borrador.nombre} onChange={(e) => actualizar({ nombre: e.target.value })} {...invalido('nombre')} />
           <ErrorCampo id="nombre-error" mensaje={errores.nombre} />
         </div>
         <div>
           <label className={labelClass} htmlFor="client-email">
-            Email de Contacto *
+            Correo electrónico *
           </label>
           <input className={inputClass} id="client-email" type="email" autoComplete="email" value={borrador.email} onChange={(e) => actualizar({ email: e.target.value })} {...invalido('email')} />
           <ErrorCampo id="email-error" mensaje={errores.email} />
@@ -122,9 +122,9 @@ export function FormularioPresupuesto() {
       </div>
       <div>
         <label className={labelClass} htmlFor="dietary-notes">
-          Comentarios &amp; Restricciones Dietéticas
+          Alergias, dietas y otros detalles del evento
         </label>
-        <textarea className={inputClass} id="dietary-notes" rows={3} placeholder="Alergias, opciones vegetarianas u otros detalles del evento" value={borrador.comentarios} onChange={(e) => actualizar({ comentarios: e.target.value })} />
+        <textarea className={inputClass} id="dietary-notes" rows={3} placeholder="Cuéntanos si hay alergias o intolerancias, opciones vegetarianas o veganas, o cualquier detalle del evento." value={borrador.comentarios} onChange={(e) => actualizar({ comentarios: e.target.value })} />
       </div>
       <AvisoError mensaje={error} />
       <button
@@ -134,7 +134,7 @@ export function FormularioPresupuesto() {
         className="w-full py-4 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-headline font-bold text-sm tracking-wide transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <span className="material-symbols-outlined text-lg">send</span>
-        {enviando ? 'Enviando solicitud…' : 'Enviar Solicitud de Reserva'}
+        {enviando ? 'Enviando solicitud…' : 'Pedir presupuesto gratis'}
       </button>
     </div>
   );

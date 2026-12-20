@@ -1,5 +1,6 @@
 // Generado por scripts/stitch-to-next.mjs desde docs/diseno-stitch/pantallas/men_bajo_reserva_paisabor
 /* eslint-disable @next/next/no-img-element */
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Go } from '@/components/ui/Go';
 import { ItemImage } from '@/components/ItemImage';
@@ -8,6 +9,12 @@ import { formatDias, formatEUR, IVA_INCLUIDO } from '@/lib/format';
 import { EMAIL_CONTACTO, whatsappLink, WHATSAPP_DISPLAY } from '@/config/contact';
 import { textoEnvio } from '@/config/envio';
 import { direccionCorta, SEDE_PRINCIPAL } from '@/config/sedes';
+
+export const metadata: Metadata = {
+  title: 'Platos típicos colombianos por encargo en Ámsterdam | Paisabor',
+  description:
+    'Tamal, sancocho, mondongo y arroz paisa: especiales de fin de semana hechos por encargo. Pide tu reserva para el fin de semana.',
+};
 
 export default function MenusPage() {
   return (
@@ -29,9 +36,9 @@ export default function MenusPage() {
                       Receta tradicional antioqueña en Ámsterdam
                     </p>
                     <h1 className="font-headline text-3xl sm:text-5xl lg:text-6xl font-extrabold text-primary tracking-tight leading-[1.08]">
-                      Platos Típicos Tradicionales{' '}
+                      Platos típicos, por encargo{' '}
                       <span className="block text-secondary italic font-serif font-normal text-2xl sm:text-4xl lg:text-5xl mt-2">
-                        Exclusivamente Bajo Reserva
+                        Solo sábado y domingo
                       </span>
                     </h1>
                   </div>
@@ -148,7 +155,7 @@ export default function MenusPage() {
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-2">
                 <div>
                   <span className="text-xs font-headline uppercase tracking-widest text-secondary font-bold block mb-1">
-                    Carta Semanal
+                    Carta de fin de semana
                   </span>
                   <h2 className="font-headline text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
                     Especiales de Fin de Semana
@@ -248,7 +255,7 @@ export default function MenusPage() {
                         </span>
                         {' '}
                         <span className="text-xs text-on-surface-variant">
-                          {direccionCorta()}. Envío: {textoEnvio('recogida').toLowerCase()}.
+                          {direccionCorta()}. Recogida {textoEnvio('recogida').toLowerCase()}.
                         </span>
                       </div>
                       <div className="p-3 rounded-lg bg-surface-container-low">
@@ -284,7 +291,7 @@ export default function MenusPage() {
                   <div className="p-3 rounded-sm bg-surface-container text-xs text-on-surface-variant">
                     ¿Evento grande o celebración especial? Consulta nuestra sección de{' '}
                     <Link className="text-secondary font-bold underline" data-path="catering" href="/catering">
-                      Catering Completo
+                      Catering para eventos
                     </Link>
                     .
                   </div>

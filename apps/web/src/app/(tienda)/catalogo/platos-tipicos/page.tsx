@@ -1,5 +1,6 @@
 // Basado en docs/diseno-stitch/pantallas/men_de_platos_t_picos, con el menú real (src/data):
 // PLATOS (se piden al momento) y ESPECIALES (fin de semana, bajo reserva).
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ItemImage } from '@/components/ItemImage';
 import { ESPECIALES, PLATOS, type Plato } from '@/data';
@@ -8,6 +9,12 @@ import { formatDias, formatEUR, IVA_INCLUIDO } from '@/lib/format';
 
 const platos = PLATOS.filter((p) => p.disponible);
 const especiales = ESPECIALES.filter((p) => p.disponible);
+
+export const metadata: Metadata = {
+  title: 'Platos típicos colombianos en Ámsterdam | Paisabor',
+  description:
+    'Bandeja paisa, bowl montañero, picada y especiales de fin de semana: cocina antioqueña en Ámsterdam. Pide para recoger o recibir en casa.',
+};
 
 export default function PlatosTipicosPage() {
   const [destacado, ...resto] = platos;
@@ -40,10 +47,10 @@ export default function PlatosTipicosPage() {
               <h2 className="font-display font-bold text-3xl md:text-4xl text-primary tracking-tight">Nuestros Platos</h2>
               <div className="flex gap-4 mt-4 md:mt-0">
                 <span className="font-label text-sm text-on-surface-variant flex items-center gap-1">
-                  <span className="material-symbols-outlined text-base">local_shipping</span> Domicilio
+                  <span className="material-symbols-outlined text-base">local_shipping</span> Entrega a domicilio
                 </span>
                 <span className="font-label text-sm text-on-surface-variant flex items-center gap-1">
-                  <span className="material-symbols-outlined text-base">takeout_dining</span> Para llevar
+                  <span className="material-symbols-outlined text-base">takeout_dining</span> Recogida en tienda
                 </span>
               </div>
             </div>
@@ -124,7 +131,7 @@ function PlatoDestacado({ plato }: { plato: Plato }) {
           <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>
             add_shopping_cart
           </span>{' '}
-          Añadir al Carrito
+          Añadir al carrito
         </AddToCartButton>
       </div>
     </article>

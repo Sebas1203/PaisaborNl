@@ -38,7 +38,7 @@ export function leerPedidoCreado(): PedidoCreadoGuardado | null {
   }
 }
 
-function guardarPedidoCreado(dato: PedidoCreadoGuardado) {
+export function guardarPedidoCreado(dato: PedidoCreadoGuardado) {
   try {
     sessionStorage.setItem(CLAVE_CREADO, JSON.stringify(dato));
   } catch {

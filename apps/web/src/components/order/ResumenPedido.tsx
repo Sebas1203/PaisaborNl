@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { ItemImage } from '@/components/ItemImage';
 import { costeEnvio, textoEnvio, textoImporteEnvio } from '@/config/envio';
 import { useCart } from '@/features/cart/CartProvider';
-import { leerEntregaElegida } from '@/features/cart/datosCheckout';
+import { leerDatosCheckout, leerEntregaElegida } from '@/features/cart/datosCheckout';
 import type { LineaConItem } from '@/lib/pedidos';
 import type { DeliveryMethod } from '@/types';
 import { formatEUR, IVA_INCLUIDO } from '@/lib/format';
@@ -110,7 +110,7 @@ export function ResumenCarrito({ entrega, ...props }: { titulo?: string; editabl
   const { lineas } = useCart();
   const [elegida, setElegida] = useState<DeliveryMethod | undefined>();
   useEffect(() => {
-    if (entrega === 'elegida') setElegida(leerEntregaElegida() ?? undefined);
+    if (entrega === 'elegida') setElegida(leerEntregaElegida() ?? leerDatosCheckout()?.entrega ?? undefined);
   }, [entrega]);
   return <ResumenPedido lineas={lineas} entrega={entrega === 'elegida' ? elegida : entrega} {...props} />;
 }

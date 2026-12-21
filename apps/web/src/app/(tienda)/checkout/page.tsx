@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ResumenCarrito } from '@/components/order/ResumenPedido';
 import { AvisoError } from '@/components/ui/Estados';
+import { API_ACTIVA } from '@/config/api';
 import { CIUDAD_POR_DEFECTO, FRANJAS } from '@/config/entrega';
 import { textoEnvio } from '@/config/envio';
 import { resumenHorario } from '@/config/horario';
@@ -173,7 +174,7 @@ export default function CheckoutPage() {
                   <span className="w-5 h-5 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center text-[10px]">
                     3
                   </span>
-                  {' '}Pago (simulado)
+                  {' '}{API_ACTIVA ? 'Pago' : 'Pago (simulado)'}
                 </span>
               </div>
             </div>
@@ -439,49 +440,6 @@ export default function CheckoutPage() {
                     </div>
                   </div>
                 </div>
-                <div className="bg-surface-container-lowest rounded-xl p-6 lg:p-8 shadow-xs space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-headline font-bold text-primary">
-                      Método de Pago Preferido
-                    </h2>
-                    <span className="text-xs font-label text-on-surface-variant">
-                      Pago simulado: no se cobra nada
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-3">
-                    <label className="p-3.5 rounded-lg bg-surface-container-low hover:bg-surface-container cursor-pointer flex flex-col items-center justify-center text-center gap-1.5 transition-colors has-[:checked]:bg-surface-container-highest has-[:checked]:ring-1 has-[:checked]:ring-secondary">
-                      <input defaultChecked className="sr-only" name="payment-method" type="radio" value="ideal" />
-                      {' '}
-                      <span className="material-symbols-outlined text-secondary text-2xl">
-                        account_balance
-                      </span>
-                      {' '}
-                      <span className="text-xs font-headline font-bold text-primary">
-                        iDEAL / Wero
-                      </span>
-                      {' '}
-                      <span className="text-[10px] text-on-surface-variant">
-                        ING, Rabo, ABN
-                      </span>
-                    </label>
-                    {' '}
-                    <label className="p-3.5 rounded-lg bg-surface-container-low hover:bg-surface-container cursor-pointer flex flex-col items-center justify-center text-center gap-1.5 transition-colors has-[:checked]:bg-surface-container-highest has-[:checked]:ring-1 has-[:checked]:ring-secondary">
-                      <input className="sr-only" name="payment-method" type="radio" value="card" />
-                      {' '}
-                      <span className="material-symbols-outlined text-primary text-2xl">
-                        credit_card
-                      </span>
-                      {' '}
-                      <span className="text-xs font-headline font-bold text-primary">
-                        Tarjeta
-                      </span>
-                      {' '}
-                      <span className="text-[10px] text-on-surface-variant">
-                        Visa · Mastercard
-                      </span>
-                    </label>
-                  </div>
-                </div>
               </div>
               <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
                 <div className="bg-surface-container-low rounded-xl p-6 lg:p-8 shadow-xs space-y-6">
@@ -495,7 +453,7 @@ export default function CheckoutPage() {
                       aria-describedby="aviso-privacidad"
                     />
                     <span id="aviso-privacidad">
-                      Acepto que se usen mis datos solo para gestionar este pedido. En esta versión de prueba se guardan únicamente en mi navegador.{' '}
+                      Acepto que se usen mis datos solo para gestionar este pedido.{API_ACTIVA ? '' : ' En esta versión de prueba se guardan únicamente en mi navegador.'}{' '}
                       <Link href="/privacidad" target="_blank" rel="noopener" className="text-secondary font-semibold hover:underline">
                         Aviso de privacidad
                       </Link>

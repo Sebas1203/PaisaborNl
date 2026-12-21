@@ -1,7 +1,7 @@
 // Datos de contacto de Paisabor: única fuente para teléfonos, WhatsApp y correos de la app.
 
-export const WHATSAPP_DISPLAY = '+31 6 48940613';
-export const WHATSAPP_E164 = '31648940613';
+export const WHATSAPP_DISPLAY = '+31 6 42517023';
+export const WHATSAPP_E164 = '31642517023';
 export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_E164}`;
 export const TEL_URL = `tel:+${WHATSAPP_E164}`;
 

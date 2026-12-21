@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { WHATSAPP_DISPLAY } from '@/config/contact';
 import { EMPRESA } from '@/config/empresa';
+import { canonica } from '@/config/sitio';
 
-export const metadata = { title: 'Términos y condiciones — Paisabor Típico' };
+export const metadata = { title: 'Términos y condiciones — Paisabor Típico', alternates: canonica('/terminos') };
 
 function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (

@@ -19,8 +19,10 @@ import {
   textoRespuesta,
 } from '@/config/catering';
 import { SEDE_PRINCIPAL } from '@/config/sedes';
+import { canonica } from '@/config/sitio';
 
 export const metadata: Metadata = {
+  alternates: canonica('/catering'),
   title: 'Catering colombiano en Ámsterdam para eventos y empresas | Paisabor',
   description:
     'Catering de cocina antioqueña en Ámsterdam: bandeja paisa, empanadas, fritos y bebidas. Pide tu presupuesto para bodas, empresas y celebraciones.',

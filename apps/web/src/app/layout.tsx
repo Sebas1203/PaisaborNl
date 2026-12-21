@@ -8,6 +8,7 @@ import './globals.css';
 import { BarraPrototipo } from '@/components/layout/BarraPrototipo';
 import { EMPRESA } from '@/config/empresa';
 import { MODO_PROTOTIPO } from '@/config/prototipo';
+import { URL_SITIO } from '@/config/sitio';
 import { CartProvider } from '@/features/cart/CartProvider';
 import { AuthProvider } from '@/providers/AuthProvider';
 import { CatalogoProvider } from '@/providers/CatalogoProvider';
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
   // Prototipo de prueba: fuera de los buscadores (ver también src/app/robots.ts y next.config.ts)
   robots: MODO_PROTOTIPO ? { index: false, follow: false, googleBot: { index: false, follow: false } } : undefined,
   // URLs absolutas de Open Graph: NEXT_PUBLIC_SITE_URL o, si no está, el dominio de la tienda
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? EMPRESA.webUrl),
+  metadataBase: new URL(URL_SITIO),
   title: `${EMPRESA.marcaCorta} | Comida colombiana en Ámsterdam: platos típicos y catering`,
   description: DESCRIPCION,
   icons: {

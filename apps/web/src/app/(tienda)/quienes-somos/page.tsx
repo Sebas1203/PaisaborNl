@@ -11,8 +11,10 @@ import { CATEGORIAS_PRODUCTO, type Catalogo } from '@/data';
 import { IVA_INCLUIDO } from '@/lib/format';
 import { obtenerCatalogo } from '@/services/supabase/catalogo';
 import { obtenerHorario } from '@/services/supabase/horarioPublico';
+import { canonica } from '@/config/sitio';
 
 export const metadata = {
+  alternates: canonica('/quienes-somos'),
   title: 'Quiénes somos — Paisabor',
   description: 'Paisabor: comida colombiana con receta tradicional antioqueña en Ámsterdam.',
 };

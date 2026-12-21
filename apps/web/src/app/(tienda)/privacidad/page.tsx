@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { whatsappLink, WHATSAPP_DISPLAY } from '@/config/contact';
 import { EMPRESA } from '@/config/empresa';
+import { canonica } from '@/config/sitio';
 
-export const metadata = { title: 'Privacidad — Paisabor Típico' };
+export const metadata = { title: 'Privacidad — Paisabor Típico', alternates: canonica('/privacidad') };
 
 function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (

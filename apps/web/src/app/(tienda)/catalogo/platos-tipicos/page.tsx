@@ -6,8 +6,10 @@ import { platosDeSeccion, SECCIONES_MENU, type Plato } from '@/data';
 import { AddToCartButton } from '@/features/cart/AddToCartButton';
 import { formatEUR, IVA_INCLUIDO, textoDescripcion } from '@/lib/format';
 import { obtenerCatalogo } from '@/services/supabase/catalogo';
+import { canonica } from '@/config/sitio';
 
 export const metadata: Metadata = {
+  alternates: canonica('/catalogo/platos-tipicos'),
   title: 'Platos típicos colombianos en Ámsterdam | Paisabor',
   description:
     'La carta de Paisabor: bandeja paisa, sancochos, desayunos, empanadas, picadas, postres y bebidas. Cocina antioqueña en Ámsterdam para recoger o recibir en casa.',

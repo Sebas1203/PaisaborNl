@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { DatosEntrega } from '@/components/order/DatosEntrega';
 import { ResumenPedido } from '@/components/order/ResumenPedido';
@@ -11,12 +12,15 @@ import { clearLastOrder, readLastOrder, useCart } from '@/features/cart/CartProv
 import { formatEUR } from '@/lib/format';
 import { envioDe, lineasGuardadasConItem, totales } from '@/lib/pedidos';
 import { useAuth } from '@/providers/AuthProvider';
-import { mensajeDeError, pedidosService, type PedidoPublico } from '@/services';
+import { mensajeDeError, pagosService, pedidosService, type PedidoPublico } from '@/services';
+import type { ResultadoPago } from '@/services/api/pagos';
 import { aPedidoPublico } from '@/services/pedidos';
 
-// Confirmación de compra: crea el pedido (estado "pendiente") con el carrito y los datos de
-// entrega del checkout, y lo expone a las piezas de la pantalla /checkout/exito.
-// Funciona con y sin cuenta: sin sesión el pedido queda como pedido de invitado.
+// Confirmación de compra (/checkout/exito), con y sin cuenta.
+// - Con la API (Mollie): el pedido ya se creó antes de ir a pagar. Al volver se comprueba el pago:
+//   pagado -> se vacía el carrito; fallido, expirado o cancelado -> /checkout/error; pendiente ->
+//   se muestra como pendiente y el carrito se conserva.
+// - Sin la API (pago simulado): crea aquí el pedido ("pendiente") con el carrito y los datos de entrega.
 
 const CLAVE_CREADO = 'paisabor:pedido-creado';
 
@@ -46,13 +50,19 @@ export function guardarPedidoCreado(dato: PedidoCreadoGuardado) {
   }
 }
 
+/** 'simulado' sin la API; con Mollie, el estado del pago al volver */
+type PagoCreado = 'simulado' | NonNullable<ResultadoPago['estadoPago']>;
+
 interface Estado {
   pedido: PedidoPublico | null;
+  pago: PagoCreado | null;
   error: string | null;
   cargando: boolean;
 }
 
-const Ctx = createContext<Estado>({ pedido: null, error: null, cargando: true });
+const PAGO_NO_COMPLETADO = new Set<PagoCreado>(['fallido', 'expirado', 'cancelado']);
+
+const Ctx = createContext<Estado>({ pedido: null, pago: null, error: null, cargando: true });
 const usePedidoCreado = () => useContext(Ctx);
 
 // Evita crear el pedido dos veces si el efecto se ejecuta de nuevo (StrictMode)
@@ -63,13 +73,55 @@ export function PedidoCreadoProvider({ children }: { children: React.ReactNode }
   const { clear } = useCart();
   const vaciarCarrito = useRef(clear);
   vaciarCarrito.current = clear;
-  const [estado, setEstado] = useState<Estado>({ pedido: null, error: null, cargando: true });
+  const router = useRouter();
+  const irA = useRef(router.replace);
+  irA.current = router.replace;
+  const [estado, setEstado] = useState<Estado>({ pedido: null, pago: null, error: null, cargando: true });
   const userId = user?.id;
 
   useEffect(() => {
     // Se espera a saber si hay sesión para asociar el pedido a la cuenta cuando la hay
     if (loading) return;
     let activo = true;
+
+    if (pagosService) {
+      const comprobar = pagosService.comprobar;
+      const guardado = leerPedidoCreado();
+      const codigoUrl = new URLSearchParams(window.location.search).get('pedido');
+      // Sin el pedido guardado en esta pestaña (otro navegador, enlace copiado…) falta el correo
+      if (!guardado || (codigoUrl && codigoUrl.toUpperCase() !== guardado.id.toUpperCase())) {
+        setEstado({
+          pedido: null,
+          pago: null,
+          cargando: false,
+          error: 'No encontramos el pedido en esta pestaña. Consúltalo en «Seguir mi pedido» con tu número de pedido y tu correo.',
+        });
+        return;
+      }
+      (async () => {
+        const { estadoPago } = await comprobar(guardado.id, guardado.email);
+        const pago: PagoCreado = estadoPago ?? 'pendiente';
+        if (PAGO_NO_COMPLETADO.has(pago)) {
+          irA.current(`/checkout/error?pedido=${encodeURIComponent(guardado.id)}&motivo=${pago}`);
+          return null;
+        }
+        if (pago === 'pagado') {
+          clearLastOrder();
+          borrarDatosCheckout();
+          vaciarCarrito.current();
+        }
+        return { pedido: await pedidosService.obtenerPublico(guardado.id, guardado.email), pago };
+      })()
+        .then((r) => {
+          if (!activo || !r) return;
+          setEstado({ pedido: r.pedido, pago: r.pago, cargando: false, error: r.pedido ? null : 'No encontramos el pedido.' });
+        })
+        .catch((e) => activo && setEstado({ pedido: null, pago: null, cargando: false, error: mensajeDeError(e) }));
+      return () => {
+        activo = false;
+      };
+    }
+
     const lineas = readLastOrder();
     const datos = leerDatosCheckout();
     let promesa: Promise<PedidoPublico | null>;
@@ -108,15 +160,54 @@ export function PedidoCreadoProvider({ children }: { children: React.ReactNode }
     promesa
       .then((pedido) => {
         if (!activo) return;
-        setEstado({ pedido, cargando: false, error: pedido ? null : 'No encontramos un pedido reciente para confirmar.' });
+        setEstado({ pedido, pago: 'simulado', cargando: false, error: pedido ? null : 'No encontramos un pedido reciente para confirmar.' });
       })
-      .catch((e) => activo && setEstado({ pedido: null, cargando: false, error: mensajeDeError(e) }));
+      .catch((e) => activo && setEstado({ pedido: null, pago: null, cargando: false, error: mensajeDeError(e) }));
     return () => {
       activo = false;
     };
   }, [loading, userId]);
 
   return <Ctx.Provider value={estado}>{children}</Ctx.Provider>;
+}
+
+// Textos de la confirmación según cómo quedó el pago
+const TEXTOS = {
+  simulado: {
+    etiqueta: 'Pedido de prueba registrado',
+    subtitulo: 'Lo hemos registrado como pendiente. Te avisaremos por WhatsApp cuando lo confirmemos.',
+    aviso: 'Esta es una versión de prueba: no se ha cobrado nada y no se envían correos. Guarda el número de pedido para consultarlo en «Seguir mi pedido».',
+    paso: 'Por confirmar',
+    metodo: 'Pago simulado',
+    detalle: 'Pago de prueba: no se ha cobrado nada ni se ha conectado con ningún banco.',
+    estado: 'Sin cobro (prueba)',
+  },
+  pagado: {
+    etiqueta: 'Pago recibido',
+    subtitulo: 'Tu pedido está confirmado. Te avisaremos por WhatsApp de la hora de entrega.',
+    aviso: 'La tienda está en modo de pruebas: el pago se simuló en Mollie y no se ha cobrado dinero real. Te enviamos la confirmación por correo. Guarda el número de pedido para consultarlo en «Seguir mi pedido».',
+    paso: 'Pagado',
+    metodo: 'Mollie (modo de pruebas)',
+    detalle: 'Pago simulado en la página de Mollie: no se ha cobrado dinero real.',
+    estado: 'Pagado',
+  },
+  pendiente: {
+    etiqueta: 'Pago pendiente',
+    subtitulo: 'Tu pedido está registrado. Lo confirmaremos en cuanto Mollie confirme el pago.',
+    aviso: 'Si ya pagaste, la confirmación puede tardar unos minutos. Puedes consultarla más tarde en «Seguir mi pedido» con tu número de pedido y tu correo.',
+    paso: 'Esperando el pago',
+    metodo: 'Mollie (modo de pruebas)',
+    detalle: 'Mollie todavía no ha confirmado el pago. No se ha cobrado dinero real: la tienda está en modo de pruebas.',
+    estado: 'Pendiente',
+  },
+} as const;
+
+/** Texto de la confirmación que depende del pago (simulado, pagado o pendiente) */
+export function TextoPedidoCreado({ parte }: { parte: keyof (typeof TEXTOS)['simulado'] }) {
+  const { pago, cargando } = usePedidoCreado();
+  if (cargando) return <>…</>;
+  const textos = pago === 'pagado' ? TEXTOS.pagado : pago === 'simulado' ? TEXTOS.simulado : TEXTOS.pendiente;
+  return <>{textos[parte]}</>;
 }
 
 export function NumeroPedido() {

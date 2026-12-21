@@ -1,7 +1,7 @@
 // Generado por scripts/stitch-to-next.mjs desde docs/diseno-stitch/pantallas/pago_exitoso_pedido_confirmado_paisabor
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
-import { EnlacePedidoCreado, EntregaPedidoCreado, EnvioPedidoCreado, ImportePedidoCreado, NumeroPedido, OfertaCrearCuenta, PedidoCreadoProvider, ResumenPedidoCreado } from '@/features/orders/PedidoCreado';
+import { EnlacePedidoCreado, EntregaPedidoCreado, EnvioPedidoCreado, ImportePedidoCreado, NumeroPedido, OfertaCrearCuenta, PedidoCreadoProvider, ResumenPedidoCreado, TextoPedidoCreado } from '@/features/orders/PedidoCreado';
 import { EMAIL_SOPORTE, whatsappLink, WHATSAPP_DISPLAY } from '@/config/contact';
 
 export default function CheckoutExitoPage() {
@@ -33,7 +33,7 @@ export default function CheckoutExitoPage() {
                   </span>
                   {' '}
                   <span>
-                    Por confirmar
+                    <TextoPedidoCreado parte="paso" />
                   </span>
                 </div>
                 <div className="h-[2px] w-8 sm:w-16 bg-surface-dim"></div>
@@ -65,13 +65,13 @@ export default function CheckoutExitoPage() {
                     </div>
                   </div>
                   <span className="text-xs uppercase tracking-[0.2em] font-label font-bold text-secondary mb-2">
-                    Pedido de prueba registrado
+                    <TextoPedidoCreado parte="etiqueta" />
                   </span>
                   <h1 className="font-headline font-extrabold text-2xl sm:text-4xl text-primary tracking-tight leading-tight">
                     ¡Gracias por tu pedido!
                   </h1>
                   <p className="font-headline font-medium text-lg sm:text-xl text-primary/80 mt-1">
-                    Lo hemos registrado como pendiente. Te avisaremos por WhatsApp cuando lo confirmemos.
+                    <TextoPedidoCreado parte="subtitulo" />
                   </p>
                   <div className="mt-6 inline-flex items-center gap-3 bg-surface-container-low px-5 py-2.5 rounded-lg">
                     <span className="text-xs uppercase tracking-wider text-on-surface-variant font-label">
@@ -97,7 +97,7 @@ export default function CheckoutExitoPage() {
                       info
                     </span>
                     <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-                      Esta es una versión de prueba: no se ha cobrado nada y no se envían correos. Guarda el número de pedido para consultarlo en «Seguir mi pedido».
+                      <TextoPedidoCreado parte="aviso" />
                     </p>
                   </div>
                 </div>
@@ -132,11 +132,11 @@ export default function CheckoutExitoPage() {
                       </div>
                       <div className="flex items-baseline gap-2 mb-1">
                         <h2 className="font-headline font-bold text-base text-primary">
-                          Pago simulado
+                          <TextoPedidoCreado parte="metodo" />
                         </h2>
                       </div>
                       <p className="text-xs text-on-surface-variant leading-relaxed">
-                        Pago de prueba: no se ha cobrado nada ni se ha conectado con ningún banco.
+                        <TextoPedidoCreado parte="detalle" />
                       </p>
                     </div>
                     <div className="bg-surface-bright p-3 rounded-lg mt-2 flex items-center justify-between">
@@ -146,7 +146,7 @@ export default function CheckoutExitoPage() {
                       {' '}
                       <span className="inline-flex items-center gap-1 text-xs font-bold text-primary">
                         <span className="w-2 h-2 rounded-full bg-secondary"></span>
-                        {' '}Sin cobro (prueba)
+                        {' '}<TextoPedidoCreado parte="estado" />
                       </span>
                     </div>
                   </div>

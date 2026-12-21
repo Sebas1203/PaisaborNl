@@ -10,40 +10,11 @@ import { ErrorApi } from '@/services/api/cliente';
 import { mensajeDeError, pagosService, pedidosService } from '@/services';
 import type { DeliveryMethod } from '@/types';
 import { useCart } from './CartProvider';
-import { leerDatosCheckout, type DatosCheckout } from './datosCheckout';
+import { guardarPedidoEnPago, leerDatosCheckout, leerPedidoEnPago, type DatosCheckout, type PedidoEnPago } from './datosCheckout';
 
 // Con la API: crea el pedido («pendiente» en Supabase) y lleva al cliente a la página de pago de
 // Mollie (modo de pruebas). El carrito no se vacía aquí: solo cuando el pago se confirma al volver.
 // Sin la API se mantiene el pago simulado: guarda el carrito y /checkout/exito crea el pedido.
-
-const CLAVE_EN_PAGO = 'paisabor:pedido-en-pago';
-
-/** Pedido ya creado para este carrito y estos datos: si el cliente vuelve atrás desde Mollie y paga
- *  otra vez, se reutiliza en lugar de crear otro pedido pendiente. */
-interface PedidoEnPago {
-  id: string;
-  email: string;
-  nombre: string;
-  huella: string;
-}
-
-function leerEnPago(huella: string): PedidoEnPago | null {
-  try {
-    const dato = JSON.parse(sessionStorage.getItem(CLAVE_EN_PAGO) ?? 'null') as PedidoEnPago | null;
-    return dato?.huella === huella ? dato : null;
-  } catch {
-    return null;
-  }
-}
-
-function guardarEnPago(dato: PedidoEnPago | null) {
-  try {
-    if (dato) sessionStorage.setItem(CLAVE_EN_PAGO, JSON.stringify(dato));
-    else sessionStorage.removeItem(CLAVE_EN_PAGO);
-  } catch {
-    // sin sessionStorage solo se pierde reutilizar el pedido
-  }
-}
 
 export function PagarButton({ className }: { className?: string }) {
   const { subtotal, lineas, checkout } = useCart();
@@ -63,7 +34,7 @@ export function PagarButton({ className }: { className?: string }) {
     const huella = JSON.stringify({ lineasPedido, datos });
 
     async function pedidoParaPagar(): Promise<PedidoEnPago> {
-      const previo = leerEnPago(huella);
+      const previo = leerPedidoEnPago(huella);
       if (previo) return previo;
       const pedido = await pedidosService.crear({
         clienteId: user?.id,
@@ -78,7 +49,7 @@ export function PagarButton({ className }: { className?: string }) {
         lineas: lineasPedido,
       });
       const nuevo = { id: pedido.id, email: pedido.email, nombre: pedido.cliente, huella };
-      guardarEnPago(nuevo);
+      guardarPedidoEnPago(nuevo);
       return nuevo;
     }
 
@@ -89,7 +60,7 @@ export function PagarButton({ className }: { className?: string }) {
     } catch (e) {
       // 409: el pedido guardado ya no está pendiente (pagado o cancelado): se crea uno nuevo
       if (!(e instanceof ErrorApi && e.status === 409)) throw e;
-      guardarEnPago(null);
+      guardarPedidoEnPago(null);
       pedido = await pedidoParaPagar();
       url = await pagosService.iniciar(pedido.id, pedido.email);
     }

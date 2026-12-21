@@ -6,6 +6,7 @@ import type { DeliveryMethod } from '@/types';
 
 const CLAVE = 'paisabor:checkout';
 const CLAVE_ENTREGA = 'paisabor:entrega-elegida';
+const CLAVE_EN_PAGO = 'paisabor:pedido-en-pago';
 
 export interface DatosCheckout {
   entrega: DeliveryMethod;
@@ -42,6 +43,7 @@ export function leerDatosCheckout(): DatosCheckout | null {
 export function borrarDatosCheckout(): void {
   try {
     sessionStorage.removeItem(CLAVE);
+    sessionStorage.removeItem(CLAVE_EN_PAGO);
   } catch {
     // nada que borrar
   }
@@ -62,5 +64,35 @@ export function leerEntregaElegida(): DeliveryMethod | null {
     return valor === 'domicilio' || valor === 'recogida' ? valor : null;
   } catch {
     return null;
+  }
+}
+
+/**
+ * Pedido ya creado para un carrito y unos datos concretos (huella) mientras se paga en Mollie: si el
+ * cliente vuelve atrás o el pago falla y lo reintenta, se reutiliza en lugar de crear otro pedido.
+ */
+export interface PedidoEnPago {
+  id: string;
+  email: string;
+  nombre: string;
+  huella: string;
+}
+
+/** El pedido en pago si corresponde a esta huella (mismo carrito y mismos datos), o null */
+export function leerPedidoEnPago(huella: string): PedidoEnPago | null {
+  try {
+    const dato = JSON.parse(sessionStorage.getItem(CLAVE_EN_PAGO) ?? 'null') as PedidoEnPago | null;
+    return dato?.huella === huella ? dato : null;
+  } catch {
+    return null;
+  }
+}
+
+export function guardarPedidoEnPago(dato: PedidoEnPago | null): void {
+  try {
+    if (dato) sessionStorage.setItem(CLAVE_EN_PAGO, JSON.stringify(dato));
+    else sessionStorage.removeItem(CLAVE_EN_PAGO);
+  } catch {
+    // sin sessionStorage solo se pierde reutilizar el pedido
   }
 }

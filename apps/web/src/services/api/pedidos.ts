@@ -38,7 +38,23 @@ function notasConEntrega(d: NuevoPedido): string {
 }
 
 const aEntregaApi = (entrega: DeliveryMethod) => (entrega === 'recogida' ? 'recoger' : 'domicilio');
-const dinero = (valor: string | number) => Number(valor);
+export const dinero = (valor: string | number) => Number(valor);
+export const deEntregaApi = (tipo: 'domicilio' | 'recoger'): DeliveryMethod => (tipo === 'recoger' ? 'recogida' : 'domicilio');
+
+/** Día y franja guardados en la primera línea de las notas, y el resto de las notas (las del cliente) */
+export function leerNotas(notas: string | null | undefined): { fechaEntrega: string; franja: string; notas?: string } {
+  const entrega = notas?.match(LINEA_ENTREGA);
+  const resto = notas?.replace(LINEA_ENTREGA, '').trim();
+  return { fechaEntrega: entrega?.[1] ?? '', franja: entrega?.[2] ?? '', notas: resto || undefined };
+}
+
+/** Líneas guardadas en la base (nombre, no slug) con la imagen del catálogo cuando se encuentra */
+export function lineasDeApi(items: { nombre: string; cantidad: number; precio_unitario: string | number }[]): LineaPedidoGuardada[] {
+  return items.map((l) => {
+    const item = itemPorNombre(l.nombre);
+    return { id: item?.id ?? l.nombre, cantidad: l.cantidad, nombre: l.nombre, precio: dinero(l.precio_unitario), imagen: item?.imagen ?? '' };
+  });
+}
 
 function lineasDelCarrito(d: NuevoPedido): LineaPedidoGuardada[] {
   return d.lineas.map(({ id, cantidad }) => {
@@ -107,20 +123,17 @@ export const apiPedidosService: Pick<PedidosService, 'crear' | 'obtenerPublico'>
       if (error instanceof ErrorApi && error.status === 404) return null;
       throw error;
     }
-    const entrega = fila.notas?.match(LINEA_ENTREGA);
+    const { fechaEntrega, franja } = leerNotas(fila.notas);
     const publico: PedidoPublico = {
       id: fila.codigo,
       fecha: fila.fecha_pedido,
       estado: fila.estado,
-      entrega: fila.tipo_entrega === 'recoger' ? 'recogida' : 'domicilio',
-      fechaEntrega: entrega?.[1] ?? '',
-      franja: entrega?.[2] ?? '',
+      entrega: deEntregaApi(fila.tipo_entrega),
+      fechaEntrega,
+      franja,
       estadoPago: 'pendiente',
       envio: dinero(fila.total) - dinero(fila.subtotal),
-      lineas: fila.items.map((l) => {
-        const item = itemPorNombre(l.nombre);
-        return { id: item?.id ?? l.nombre, cantidad: l.cantidad, nombre: l.nombre, precio: dinero(l.precio_unitario), imagen: item?.imagen ?? '' };
-      }),
+      lineas: lineasDeApi(fila.items),
       historial: [{ estado: fila.estado, fecha: fila.fecha_pedido }],
     };
     return publico;

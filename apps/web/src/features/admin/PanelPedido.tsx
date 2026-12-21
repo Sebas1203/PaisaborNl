@@ -7,19 +7,44 @@ import { AvisoError } from '@/components/ui/Estados';
 import { ConfirmDialog } from '@/components/ui/Modal';
 import { DatosEntrega } from '@/components/order/DatosEntrega';
 import { PagoDePrueba } from '@/components/order/PagoDePrueba';
+import { API_ACTIVA } from '@/config/api';
 import { formatFechaHora, ORDER_STATUS_LABELS } from '@/lib/format';
 import { envioDe, lineasGuardadasConItem, puedeCancelar, siguienteEstado } from '@/lib/pedidos';
 import { useAuth } from '@/providers/AuthProvider';
-import { mensajeDeError, pedidosService, type Pedido } from '@/services';
+import { mensajeDeError, pedidosAdminService, type EstadoPago, type Pedido } from '@/services';
+import type { OrderStatus } from '@/types';
 import { botonPeligro, botonPrimario } from './ui';
 
 // Detalle de pedido del admin: ítems con base e IVA, avance de estado en orden, cancelación e historial.
+// Con la API, el pedido se confirma solo cuando el cliente paga con Mollie; después la administradora
+// lo pasa a «en preparación» y a «entregado» (o recogido), y el cliente recibe un correo.
+
+const PAGO: Record<Exclude<EstadoPago, 'simulado'>, string> = {
+  pendiente: 'Pendiente de pago',
+  pagado: 'Pagado con Mollie (modo de pruebas)',
+  fallido: 'Pago fallido',
+  expirado: 'Pago caducado',
+  cancelado: 'Pago cancelado',
+  reembolsado: 'Reembolsado',
+};
+
+/** Texto del botón que avanza el pedido al siguiente estado */
+function textoAvanzar(siguiente: OrderStatus, pedido: Pedido): string {
+  if (siguiente === 'en_preparacion') return 'Empezar a preparar';
+  if (siguiente === 'entregado') return pedido.entrega === 'recogida' ? 'Marcar como recogido' : 'Marcar como entregado';
+  if (siguiente === 'confirmado') return 'Confirmar pedido';
+  return `Pasar a «${ORDER_STATUS_LABELS[siguiente]}»`;
+}
 export function PanelPedido({ pedido, onActualizado, onCerrar }: { pedido: Pedido; onActualizado: (p: Pedido) => void; onCerrar: () => void }) {
   const { user } = useAuth();
   const [procesando, setProcesando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmarCancelar, setConfirmarCancelar] = useState(false);
-  const siguiente = siguienteEstado(pedido);
+  const [confirmarEntrega, setConfirmarEntrega] = useState(false);
+  // Con pagos reales, un pedido pendiente espera al pago: no se confirma a mano
+  const esperandoPago = API_ACTIVA && pedido.estado === 'pendiente';
+  const siguiente = esperandoPago ? null : siguienteEstado(pedido);
+  const recogida = pedido.entrega === 'recogida';
   const por = user?.nombre ?? 'Admin';
 
   async function ejecutar(accion: () => Promise<Pedido>) {
@@ -32,6 +57,7 @@ export function PanelPedido({ pedido, onActualizado, onCerrar }: { pedido: Pedid
     } finally {
       setProcesando(false);
       setConfirmarCancelar(false);
+      setConfirmarEntrega(false);
     }
   }
 
@@ -68,7 +94,14 @@ export function PanelPedido({ pedido, onActualizado, onCerrar }: { pedido: Pedid
         <div className="bg-surface-container-low rounded-lg p-3.5">
           <DatosEntrega entrega={pedido.entrega} fechaEntrega={pedido.fechaEntrega} franja={pedido.franja} direccion={pedido.direccion} notas={pedido.notas} />
           <div className="mt-3">
-            <PagoDePrueba estado={pedido.estadoPago} />
+            {pedido.estadoPago && pedido.estadoPago !== 'simulado' ? (
+              <p className="flex items-center gap-2 text-xs font-semibold text-primary">
+                <span className="material-symbols-outlined text-base text-secondary">payments</span>
+                {PAGO[pedido.estadoPago]}
+              </p>
+            ) : (
+              <PagoDePrueba estado={pedido.estadoPago} />
+            )}
           </div>
         </div>
       </section>
@@ -82,10 +115,19 @@ export function PanelPedido({ pedido, onActualizado, onCerrar }: { pedido: Pedid
         <AvisoError mensaje={error} />
         <div className="flex flex-wrap gap-3">
           {siguiente ? (
-            <button type="button" className={botonPrimario} disabled={procesando} onClick={() => void ejecutar(() => pedidosService.cambiarEstado(pedido.id, siguiente, por))}>
-              <span className="material-symbols-outlined text-base">arrow_forward</span>
-              {procesando ? 'Guardando…' : `Pasar a «${ORDER_STATUS_LABELS[siguiente]}»`}
+            <button
+              type="button"
+              className={botonPrimario}
+              disabled={procesando}
+              onClick={() =>
+                siguiente === 'entregado' ? setConfirmarEntrega(true) : void ejecutar(() => pedidosAdminService.cambiarEstado(pedido.id, siguiente, por))
+              }
+            >
+              <span className="material-symbols-outlined text-base">{siguiente === 'entregado' ? (recogida ? 'storefront' : 'local_shipping') : siguiente === 'en_preparacion' ? 'skillet' : 'arrow_forward'}</span>
+              {procesando ? 'Guardando…' : textoAvanzar(siguiente, pedido)}
             </button>
+          ) : esperandoPago ? (
+            <p className="text-sm text-on-surface-variant">Esperando el pago del cliente: el pedido se confirma solo cuando paga con Mollie.</p>
           ) : (
             <p className="text-sm text-on-surface-variant">Este pedido ya no admite más cambios de estado.</p>
           )}
@@ -95,6 +137,7 @@ export function PanelPedido({ pedido, onActualizado, onCerrar }: { pedido: Pedid
             </button>
           )}
         </div>
+        {siguiente === 'entregado' && <p className="text-xs text-on-surface-variant">Cuando el cliente lo tenga, márcalo como {recogida ? 'recogido' : 'entregado'}: el cliente recibirá un correo.</p>}
         {siguiente === 'confirmado' && <p className="text-xs text-on-surface-variant">Al confirmar se descuenta el stock de cada ítem del inventario.</p>}
         <div className="pt-2">
           <LineaEstados pedido={pedido} />
@@ -107,13 +150,27 @@ export function PanelPedido({ pedido, onActualizado, onCerrar }: { pedido: Pedid
       </section>
 
       <ConfirmDialog
+        abierto={confirmarEntrega}
+        titulo={`¿Marcar el pedido ${pedido.id} como ${recogida ? 'recogido' : 'entregado'}?`}
+        mensaje={
+          API_ACTIVA
+            ? `Se enviará un correo a ${pedido.email} avisando de que su pedido ${recogida ? 'ya está recogido' : 'ha sido entregado'}. No se puede deshacer.`
+            : 'El pedido quedará como entregado. No se puede deshacer.'
+        }
+        textoConfirmar={recogida ? 'Sí, está recogido' : 'Sí, está entregado'}
+        procesando={procesando}
+        onConfirmar={() => void ejecutar(() => pedidosAdminService.cambiarEstado(pedido.id, 'entregado', por))}
+        onCancelar={() => setConfirmarEntrega(false)}
+      />
+
+      <ConfirmDialog
         abierto={confirmarCancelar}
         titulo={`¿Cancelar el pedido ${pedido.id}?`}
         mensaje="El pedido pasará a «Cancelado» y no se podrá reactivar."
         textoConfirmar="Sí, cancelar"
         peligro
         procesando={procesando}
-        onConfirmar={() => void ejecutar(() => pedidosService.cancelar(pedido.id, por))}
+        onConfirmar={() => void ejecutar(() => pedidosAdminService.cancelar(pedido.id, por))}
         onCancelar={() => setConfirmarCancelar(false)}
       />
     </article>

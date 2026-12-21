@@ -7,16 +7,18 @@ import type { LineaPedidoGuardada } from '@/services/tipos';
 import { calcularTotales } from '@/lib/precios';
 import { costeEnvio } from '@/config/envio';
 
-const FLUJO_DOMICILIO: OrderStatus[] = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'enviado', 'entregado'];
-// "enviado" no existe para pedidos que el cliente recoge en la sede
-const FLUJO_RECOGIDA: OrderStatus[] = FLUJO_DOMICILIO.filter((e) => e !== 'enviado');
+// Flujo simple: el pago confirma el pedido; después la administradora lo marca «en preparación» y
+// «entregado» (o recogido). La base aún admite «listo» y «enviado» de pedidos antiguos.
+const FLUJO: OrderStatus[] = ['pendiente', 'confirmado', 'en_preparacion', 'entregado'];
 
-/** Estados por los que pasa un pedido, en orden, según el tipo de entrega */
-export const flujoDe = (entrega: DeliveryMethod) => (entrega === 'domicilio' ? FLUJO_DOMICILIO : FLUJO_RECOGIDA);
+/** Estados por los que pasa un pedido, en orden (igual a domicilio y para recoger) */
+export const flujoDe = (_entrega: DeliveryMethod) => FLUJO;
 
 /** Único estado al que puede avanzar el pedido (el admin no puede saltarse pasos) */
 export function siguienteEstado(pedido: { estado: OrderStatus; entrega: DeliveryMethod }): OrderStatus | null {
   if (pedido.estado === 'cancelado') return null;
+  // Pedidos que quedaron en un paso del flujo antiguo
+  if (pedido.estado === 'listo' || pedido.estado === 'enviado') return 'entregado';
   const flujo = flujoDe(pedido.entrega);
   const i = flujo.indexOf(pedido.estado);
   return i >= 0 && i < flujo.length - 1 ? flujo[i + 1] : null;

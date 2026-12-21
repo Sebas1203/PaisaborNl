@@ -10,14 +10,14 @@ import { CabeceraAdmin, PaginaAdmin, Tabla, TarjetaDato } from '@/features/admin
 import { useCarga } from '@/hooks/useCarga';
 import { formatEUR, formatFechaHora } from '@/lib/format';
 import { totalPedido } from '@/lib/pedidos';
-import { inventarioService, pedidosService, reservasService } from '@/services';
+import { inventarioService, pedidosAdminService, reservasService } from '@/services';
 
 const mismoDia = (a: Date, b: Date) => a.toDateString() === b.toDateString();
 const mismoMes = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
 
 export default function AdminResumenPage() {
   const { datos, error, cargando, recargar } = useCarga(
-    () => Promise.all([pedidosService.listar(), reservasService.listar(), inventarioService.listar()]),
+    () => Promise.all([pedidosAdminService.listar(), reservasService.listar(), inventarioService.listar()]),
     [],
   );
 

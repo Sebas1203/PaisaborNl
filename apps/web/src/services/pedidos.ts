@@ -39,6 +39,9 @@ export interface PedidosService {
   cancelar(id: string, por: string): Promise<Pedido>;
 }
 
+/** Lo que usa el panel de administración: todos los pedidos de la tienda y sus cambios de estado */
+export type PedidosAdminService = Pick<PedidosService, 'listar' | 'cambiarEstado' | 'cancelar'>;
+
 // ── Implementación mock ──────────────────────────────────────────────────────
 
 const tabla = () => leer<Pedido[]>(CLAVES.pedidos, semillaPedidos);

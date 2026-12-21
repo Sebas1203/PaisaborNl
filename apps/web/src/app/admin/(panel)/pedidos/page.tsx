@@ -12,7 +12,7 @@ import { useCarga } from '@/hooks/useCarga';
 import { formatFechaEntrega } from '@/lib/entrega';
 import { formatEUR, formatFechaHora, ORDER_STATUS_LABELS } from '@/lib/format';
 import { totalPedido } from '@/lib/pedidos';
-import { pedidosService, type Pedido } from '@/services';
+import { pedidosAdminService, type Pedido } from '@/services';
 import type { DeliveryMethod, OrderStatus } from '@/types';
 
 const POR_PAGINA = 6;
@@ -31,7 +31,7 @@ function PedidosAdmin() {
   const [entrega, setEntrega] = useState<DeliveryMethod | 'todas'>('todas');
   const [pagina, setPagina] = useState(1);
   const [seleccion, setSeleccion] = useState<string | null>(params.get('id'));
-  const { datos: pedidos, setDatos, error, cargando, recargar } = useCarga(() => pedidosService.listar(), []);
+  const { datos: pedidos, setDatos, error, cargando, recargar } = useCarga(() => pedidosAdminService.listar(), []);
 
   const filtrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
@@ -114,7 +114,7 @@ function PedidosAdmin() {
                     <td className="px-4 py-3 whitespace-nowrap">
                       {p.entrega === 'domicilio' ? 'Domicilio' : 'Recoger'}
                       <span className="block text-[11px] text-on-surface-variant first-letter:uppercase">
-                        {formatFechaEntrega(p.fechaEntrega)} · {p.franja}
+                        {p.fechaEntrega ? `${formatFechaEntrega(p.fechaEntrega)} · ${p.franja}` : 'Día por confirmar'}
                       </span>
                     </td>
                     <td className="px-4 py-3">

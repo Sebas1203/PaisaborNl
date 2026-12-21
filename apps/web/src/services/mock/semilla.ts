@@ -136,8 +136,8 @@ export function semillaPedidos(): Pedido[] {
     pedidoSemilla(1003, CLIENTE_DEMO, 6, 'domicilio', 'cancelado', [['empanada-de-queso', 2], ['bunuelo', 4]]),
     pedidoSemilla(1004, CLIENTE_2, 0, 'recogida', 'confirmado', [['picada-x1-persona', 2], ['coca-cola', 2]]),
     pedidoSemilla(1005, CLIENTE_3, 0, 'domicilio', 'en_preparacion', [['porcion-de-lechona', 1], ['almojabana', 3], ['agua', 1]]),
-    pedidoSemilla(1006, CLIENTE_2, 1, 'domicilio', 'listo', [['bandeja-paisa', 1], ['empanada-de-pollo', 3]]),
-    pedidoSemilla(1007, CLIENTE_3, 3, 'domicilio', 'enviado', [['cazuela-de-frijoles', 2], ['pony-malta', 2]]),
+    pedidoSemilla(1006, CLIENTE_2, 1, 'domicilio', 'en_preparacion', [['bandeja-paisa', 1], ['empanada-de-pollo', 3]]),
+    pedidoSemilla(1007, CLIENTE_3, 3, 'domicilio', 'entregado', [['cazuela-de-frijoles', 2], ['pony-malta', 2]]),
     // Pide más empanadas de queso de las que hay: sirve para enseñar el error de stock al confirmar
     pedidoSemilla(1008, CLIENTE_2, 0, 'recogida', 'pendiente', [['empanada-de-queso', 8], ['hit-lulo', 2]]),
   ];

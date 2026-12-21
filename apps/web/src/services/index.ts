@@ -5,6 +5,7 @@ import { API_ACTIVA } from '@/config/api';
 import { SUPABASE_ACTIVO } from '@/config/supabase';
 import { apiPagosService } from './api/pagos';
 import { apiPedidosService } from './api/pedidos';
+import { apiPedidosAdminService } from './api/pedidosAdmin';
 import { apiReservasService } from './api/reservas';
 import * as activos from './mock';
 import { supabaseAuthService } from './supabase/auth';
@@ -15,13 +16,15 @@ import type { AuthService } from './auth';
 import type { HorarioService } from './horario';
 import type { InventarioService } from './inventario';
 import type { MenusService } from './menus';
-import type { PedidosService } from './pedidos';
+import type { PedidosAdminService, PedidosService } from './pedidos';
 import type { ReservasService } from './reservas';
 
 export const authService: AuthService = SUPABASE_ACTIVO ? supabaseAuthService : activos.authService;
 // Con la API: los pedidos nuevos y la consulta sin cuenta van a Supabase. «Mis pedidos» y el panel
 // siguen en la demo hasta conectarlos (siguientes pasos).
 export const pedidosService: PedidosService = API_ACTIVA ? { ...activos.pedidosService, ...apiPedidosService } : activos.pedidosService;
+// Panel de administración: con la API, los pedidos reales de Supabase; si no, los de la demo
+export const pedidosAdminService: PedidosAdminService = API_ACTIVA ? apiPedidosAdminService : activos.pedidosService;
 // Pagos reales (Mollie, modo de pruebas) solo con la API; sin ella el pago es simulado (null)
 export const pagosService = API_ACTIVA ? apiPagosService : null;
 export const inventarioService: InventarioService = SUPABASE_ACTIVO ? supabaseInventarioService : activos.inventarioService;
@@ -30,6 +33,6 @@ export const reservasService: ReservasService = API_ACTIVA ? apiReservasService 
 export const menusService: MenusService = activos.menusService;
 export const horarioService: HorarioService = SUPABASE_ACTIVO ? supabaseHorarioService : activos.horarioService;
 
-export type { AuthService, HorarioService, InventarioService, MenusService, PedidosService, ReservasService };
+export type { AuthService, HorarioService, InventarioService, MenusService, PedidosAdminService, PedidosService, ReservasService };
 export type * from './tipos';
 export { ConfirmacionPendiente, ServiceError, mensajeDeError } from './errores';

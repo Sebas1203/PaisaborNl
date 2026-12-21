@@ -3,6 +3,7 @@
 // y el inventario (si NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY están configuradas).
 import { API_ACTIVA } from '@/config/api';
 import { SUPABASE_ACTIVO } from '@/config/supabase';
+import { apiMisPedidosService } from './api/misPedidos';
 import { apiPagosService } from './api/pagos';
 import { apiPedidosService } from './api/pedidos';
 import { apiPedidosAdminService } from './api/pedidosAdmin';
@@ -20,9 +21,11 @@ import type { PedidosAdminService, PedidosService } from './pedidos';
 import type { ReservasService } from './reservas';
 
 export const authService: AuthService = SUPABASE_ACTIVO ? supabaseAuthService : activos.authService;
-// Con la API: los pedidos nuevos y la consulta sin cuenta van a Supabase. «Mis pedidos» y el panel
-// siguen en la demo hasta conectarlos (siguientes pasos).
-export const pedidosService: PedidosService = API_ACTIVA ? { ...activos.pedidosService, ...apiPedidosService } : activos.pedidosService;
+// Con la API: los pedidos nuevos, la consulta sin cuenta y «Mis pedidos» van a Supabase. Asociar los
+// pedidos de invitado sigue en la demo (en la base aún no existe).
+export const pedidosService: PedidosService = API_ACTIVA
+  ? { ...activos.pedidosService, ...apiPedidosService, ...apiMisPedidosService }
+  : activos.pedidosService;
 // Panel de administración: con la API, los pedidos reales de Supabase; si no, los de la demo
 export const pedidosAdminService: PedidosAdminService = API_ACTIVA ? apiPedidosAdminService : activos.pedidosService;
 // Pagos reales (Mollie, modo de pruebas) solo con la API; sin ella el pago es simulado (null)

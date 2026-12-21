@@ -119,7 +119,7 @@ function Seguimiento() {
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <EstadoBadge estado={pedido.estado} />
+                    <EstadoBadge estado={pedido.estado} entrega={pedido.entrega} />
                     <span className="text-xs font-label text-on-surface-variant">{formatFechaHora(pedido.fecha)}</span>
                   </div>
                   <h2 className="font-headline text-2xl sm:text-3xl font-bold text-primary">Pedido #{pedido.id}</h2>

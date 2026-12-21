@@ -7,7 +7,7 @@ import { validarEntrega } from '@/lib/entrega';
 import type { DeliveryMethod, OrderStatus } from '@/types';
 import { ServiceError } from '../errores';
 import type { PedidosService } from '../pedidos';
-import type { LineaPedidoGuardada, NuevoPedido, Pedido, PedidoPublico } from '../tipos';
+import type { EstadoPago, LineaPedidoGuardada, NuevoPedido, Pedido, PedidoPublico } from '../tipos';
 import { ErrorApi, llamarApi } from './cliente';
 
 interface PedidoCreadoApi {
@@ -26,6 +26,9 @@ interface PedidoPublicoApi {
   subtotal: string;
   total: string;
   items: { nombre: string; cantidad: number; precio_unitario: string | number }[];
+  // Desde la migración 20261221180000; antes la base solo devolvía el estado actual
+  historial?: { estado: OrderStatus; fecha: string }[];
+  estado_pago?: Exclude<EstadoPago, 'simulado'> | null;
 }
 
 // La base solo guarda fecha y hora de entrega en los domicilios; para que la recogida no pierda el
@@ -131,10 +134,10 @@ export const apiPedidosService: Pick<PedidosService, 'crear' | 'obtenerPublico'>
       entrega: deEntregaApi(fila.tipo_entrega),
       fechaEntrega,
       franja,
-      estadoPago: 'pendiente',
+      estadoPago: fila.estado_pago ?? 'pendiente',
       envio: dinero(fila.total) - dinero(fila.subtotal),
       lineas: lineasDeApi(fila.items),
-      historial: [{ estado: fila.estado, fecha: fila.fecha_pedido }],
+      historial: fila.historial?.length ? fila.historial : [{ estado: fila.estado, fecha: fila.fecha_pedido }],
     };
     return publico;
   },

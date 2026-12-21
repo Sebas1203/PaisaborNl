@@ -118,7 +118,7 @@ function PedidosAdmin() {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <EstadoBadge estado={p.estado} />
+                      <EstadoBadge estado={p.estado} entrega={p.entrega} />
                     </td>
                     <td className="px-4 py-3 font-semibold text-primary whitespace-nowrap">{formatEUR(totalPedido(p))}</td>
                   </tr>

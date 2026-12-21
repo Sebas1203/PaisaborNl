@@ -11,6 +11,7 @@ import { EstadoBadge, LineaEstados } from '@/components/order/EstadoPedido';
 import { ResumenPedido } from '@/components/order/ResumenPedido';
 import { AvisoError, EstadoError, EstadoVacio, Skeleton } from '@/components/ui/Estados';
 import { ConfirmDialog } from '@/components/ui/Modal';
+import { API_ACTIVA } from '@/config/api';
 import { whatsappLink } from '@/config/contact';
 import { useCarga } from '@/hooks/useCarga';
 import { formatFechaHora } from '@/lib/format';
@@ -26,8 +27,8 @@ export default function MiPedidoPage() {
   const [cancelando, setCancelando] = useState(false);
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
 
-  // MOCK: con Supabase, RLS impedirá leer pedidos ajenos; aquí se filtra en la UI
-  const visible = pedido && user && (pedido.clienteId === user.id || user.rol === 'admin');
+  // Con la API solo llegan los pedidos de la cuenta (lo filtra la API); en la demo se filtra aquí
+  const visible = pedido && user && (API_ACTIVA || pedido.clienteId === user.id || user.rol === 'admin');
 
   async function cancelar() {
     if (!pedido || !user) return;
@@ -69,7 +70,7 @@ export default function MiPedidoPage() {
               <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <EstadoBadge estado={pedido.estado} />
+                    <EstadoBadge estado={pedido.estado} entrega={pedido.entrega} />
                     <span className="text-xs font-label text-on-surface-variant">{formatFechaHora(pedido.fecha)}</span>
                   </div>
                   <h1 className="font-headline text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-primary">Pedido #{pedido.id}</h1>

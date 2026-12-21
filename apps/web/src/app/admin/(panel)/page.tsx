@@ -4,6 +4,7 @@
 
 import Link from 'next/link';
 import { EstadoBadge } from '@/components/order/EstadoPedido';
+import { API_ACTIVA } from '@/config/api';
 import { EstadoError, EstadoVacio, Skeleton } from '@/components/ui/Estados';
 import { nombreCategoria, STOCK_BAJO_UMBRAL, stockBajo } from '@/config/inventario';
 import { CabeceraAdmin, PaginaAdmin, Tabla, TarjetaDato } from '@/features/admin/ui';
@@ -44,7 +45,7 @@ export default function AdminResumenPage() {
         <>
           <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
             <TarjetaDato icono="today" etiqueta="Pedidos de hoy" valor={pedidosHoy.length} href="/admin/pedidos" />
-            <TarjetaDato icono="pending_actions" etiqueta="Pendientes" valor={pendientes.length} detalle="Por confirmar en cocina" href="/admin/pedidos?estado=pendiente" />
+            <TarjetaDato icono="pending_actions" etiqueta="Pendientes" valor={pendientes.length} detalle={API_ACTIVA ? 'Esperando el pago del cliente' : 'Por confirmar en cocina'} href="/admin/pedidos?estado=pendiente" />
             <TarjetaDato icono="event_upcoming" etiqueta="Reservas por confirmar" valor={porConfirmar.length} href="/admin/reservas" />
             <TarjetaDato
               icono="inventory"
@@ -80,7 +81,7 @@ export default function AdminResumenPage() {
                       <td className="px-4 py-3 whitespace-nowrap text-on-surface-variant">{formatFechaHora(p.fecha)}</td>
                       <td className="px-4 py-3">{p.entrega === 'domicilio' ? 'Domicilio' : 'Recoger'}</td>
                       <td className="px-4 py-3">
-                        <EstadoBadge estado={p.estado} />
+                        <EstadoBadge estado={p.estado} entrega={p.entrega} />
                       </td>
                       <td className="px-4 py-3 font-semibold text-primary whitespace-nowrap">{formatEUR(totalPedido(p))}</td>
                     </tr>

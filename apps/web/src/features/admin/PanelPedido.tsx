@@ -68,7 +68,7 @@ export function PanelPedido({ pedido, onActualizado, onCerrar }: { pedido: Pedid
           <span className="text-[11px] font-semibold tracking-widest uppercase text-on-surface-variant">Detalle del pedido</span>
           <h2 className="font-headline text-2xl font-bold text-primary">{pedido.id}</h2>
           <div className="flex flex-wrap items-center gap-2">
-            <EstadoBadge estado={pedido.estado} />
+            <EstadoBadge estado={pedido.estado} entrega={pedido.entrega} />
             <span className="text-xs text-on-surface-variant">{formatFechaHora(pedido.fecha)}</span>
           </div>
         </div>

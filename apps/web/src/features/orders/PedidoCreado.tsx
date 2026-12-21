@@ -14,7 +14,7 @@ import { envioDe, lineasGuardadasConItem, totales } from '@/lib/pedidos';
 import { useAuth } from '@/providers/AuthProvider';
 import { mensajeDeError, pagosService, pedidosService, type PedidoPublico } from '@/services';
 import type { ResultadoPago } from '@/services/api/pagos';
-import type { DeliveryMethod } from '@/types';
+import type { DeliveryMethod, OrderStatus } from '@/types';
 import { aPedidoPublico } from '@/services/pedidos';
 
 // Confirmación de compra (/checkout/exito), con y sin cuenta.
@@ -247,22 +247,30 @@ export function HoraPedidoCreado() {
  * Barra de pasos: pedido registrado -> pago -> entrega o recogida. Con el pago confirmado el paso 2
  * queda hecho (✓) y el actual es la entrega o recogida; si no, el actual es el paso 2.
  */
+/** Paso en curso de la barra (0 a 3; 4 = todo hecho) según el estado del pedido y del pago */
+function pasoActual(estado: OrderStatus | undefined, pago: PagoCreado | null): number {
+  if (estado === 'entregado') return 4;
+  if (estado === 'en_preparacion' || estado === 'confirmado' || pago === 'pagado') return 2;
+  return 1;
+}
+
 export function PasosPedidoCreado() {
-  const { pago, cargando } = usePedidoCreado();
-  const actual = !cargando && pago === 'pagado' ? 2 : 1;
+  const { pedido, pago, cargando } = usePedidoCreado();
+  const actual = cargando ? 1 : pasoActual(pedido?.estado, pago);
   const pasos = [
     <>Pedido registrado</>,
     <TextoPedidoCreado key="pago" parte="paso" />,
-    <SegunEntregaPedidoCreado key="entrega" domicilio="Entrega" recogida="Recogida" neutro="Entrega o recogida" />,
+    <>En preparación</>,
+    <SegunEntregaPedidoCreado key="entrega" domicilio="Entregado" recogida="Recogido" neutro="Entregado o recogido" />,
   ];
   return (
-    <ol aria-label="Estado del pedido" className="flex items-center justify-between max-w-xl mx-auto mb-10 px-6 py-3 bg-surface-container rounded-full text-xs font-label">
+    <ol aria-label="Estado del pedido" className="flex flex-wrap items-center justify-center gap-y-2 max-w-2xl mx-auto mb-10 px-6 py-3 bg-surface-container rounded-full text-xs font-label">
       {pasos.map((texto, i) => {
         const hecho = i < actual;
         const esActual = i === actual;
         return (
           <li key={i} className="contents">
-            {i > 0 && <span aria-hidden className={`h-[2px] w-8 sm:w-16 ${i <= actual ? 'bg-secondary/30' : 'bg-surface-dim'}`} />}
+            {i > 0 && <span aria-hidden className={`h-[2px] w-4 sm:w-10 mx-2 ${i <= actual ? 'bg-secondary/30' : 'bg-surface-dim'}`} />}
             <span
               aria-current={esActual ? 'step' : undefined}
               className={`flex items-center gap-2 ${hecho ? 'text-secondary font-semibold' : esActual ? 'text-primary font-medium' : 'text-on-surface-variant/70'}`}

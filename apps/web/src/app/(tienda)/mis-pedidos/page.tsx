@@ -87,7 +87,7 @@ export default function MisPedidosPage() {
                         <div className="flex-1 min-w-0 space-y-1.5">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-headline font-bold text-primary group-hover:text-secondary transition-colors">#{pedido.id}</span>
-                            <EstadoBadge estado={pedido.estado} />
+                            <EstadoBadge estado={pedido.estado} entrega={pedido.entrega} />
                             <PagoDePrueba estado={pedido.estadoPago} compacto />
                           </div>
                           <p className="text-xs text-on-surface-variant">

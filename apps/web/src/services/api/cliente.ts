@@ -15,8 +15,9 @@ export class ErrorApi extends ServiceError {
   }
 }
 
-async function cabeceras(): Promise<Record<string, string>> {
-  const base: Record<string, string> = { 'Content-Type': 'application/json' };
+// Content-Type solo cuando hay cuerpo: la API rechaza un JSON vacío (p. ej. POST /pedidos/:id/cancelar)
+async function cabeceras(conCuerpo: boolean): Promise<Record<string, string>> {
+  const base: Record<string, string> = conCuerpo ? { 'Content-Type': 'application/json' } : {};
   const { data } = await supabaseNavegador().auth.getSession();
   return data.session ? { ...base, Authorization: `Bearer ${data.session.access_token}` } : base;
 }
@@ -26,7 +27,7 @@ export async function llamarApi<T>(ruta: string, opciones: { method?: string; bo
   try {
     respuesta = await fetch(`${API_URL}${ruta}`, {
       method: opciones.method ?? 'GET',
-      headers: await cabeceras(),
+      headers: await cabeceras(opciones.body !== undefined),
       body: opciones.body === undefined ? undefined : JSON.stringify(opciones.body),
     });
   } catch {

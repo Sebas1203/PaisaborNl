@@ -106,7 +106,7 @@ export default function PerfilPage() {
                         </div>
                       </div>
                       <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-2">
-                        <EstadoBadge estado={pedido.estado} />
+                        <EstadoBadge estado={pedido.estado} entrega={pedido.entrega} />
                         <span className="font-bold text-primary">{formatEUR(totalPedido(pedido))}</span>
                       </div>
                     </Link>

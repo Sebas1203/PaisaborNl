@@ -6,6 +6,7 @@ import type { Contexto } from '../app.js';
 import { exigirUsuario } from '../auth.js';
 import { enTransaccion } from '../db.js';
 import { ErrorHttp } from '../errores.js';
+import { selectPedido } from './consultaPedido.js';
 
 // ── Esquemas de entrada ──────────────────────────────────────────────────────
 export const EsquemaItems = z
@@ -47,6 +48,8 @@ export const EsquemaConsulta = z.object({
 });
 
 // ── Rutas ────────────────────────────────────────────────────────────────────
+const SELECT_MI_PEDIDO = selectPedido({ conAutor: false });
+
 export function rutasPedidos(app: FastifyInstance, ctx: Contexto) {
   // Crear un pedido, con o sin cuenta. Precios, IVA, envío, stock y código los decide la base
   // (crear_pedido). Sin sesión, nombre y correo son obligatorios: lo comprueba la base.
@@ -81,16 +84,14 @@ export function rutasPedidos(app: FastifyInstance, ctx: Contexto) {
     return reply.code(201).send(pedido);
   });
 
-  // Mis pedidos (los más recientes primero)
+  // Mis pedidos de la tienda (los más recientes primero), completos como en el detalle.
+  // Las reservas de catering no van aquí.
   app.get('/pedidos', async (request) => {
     const usuario = exigirUsuario(request);
     return enTransaccion(ctx.db, usuario.id, async (c) => {
       const { rows } = await c.query(
-        `select p.id_pedido, p.codigo, e.codigo as estado, p.tipo_pedido, p.tipo_entrega,
-                p.total, p.hay_precio_estimado, p.fecha_pedido
-           from public.pedido p
-           join public.estado_pedido e using (id_estado_pedido)
-          where p.id_info_usuario = public.mi_info_usuario_id()
+        `${SELECT_MI_PEDIDO}
+          where p.id_info_usuario = public.mi_info_usuario_id() and p.tipo_pedido = 'normal'
           order by p.fecha_pedido desc
           limit 100`,
       );
@@ -98,22 +99,13 @@ export function rutasPedidos(app: FastifyInstance, ctx: Contexto) {
     });
   });
 
-  // Detalle de uno de mis pedidos, con sus líneas
+  // Detalle de uno de mis pedidos: líneas, entrega, pago e historial de estados
   app.get('/pedidos/:id', async (request) => {
     const usuario = exigirUsuario(request);
     const { id } = EsquemaId.parse(request.params);
     const pedido = await enTransaccion(ctx.db, usuario.id, async (c) => {
       const { rows } = await c.query(
-        `select p.id_pedido, p.codigo, e.codigo as estado, p.tipo_pedido, p.tipo_entrega, p.id_sede,
-                p.nombre_contacto, p.email_contacto, p.telefono_contacto, p.notas,
-                p.subtotal, p.base, p.iva, p.total, p.hay_precio_estimado, p.fecha_pedido,
-                coalesce((select jsonb_agg(jsonb_build_object(
-                            'nombre', d.nombre, 'cantidad', d.cantidad, 'precio_unitario', d.precio_unitario,
-                            'subtotal', d.subtotal, 'precio_estimado', d.precio_estimado) order by d.nombre)
-                            from public.detalle_pedido d where d.id_pedido = p.id_pedido), '[]') as items
-           from public.pedido p
-           join public.estado_pedido e using (id_estado_pedido)
-          where p.id_pedido = $1 and p.id_info_usuario = public.mi_info_usuario_id()`,
+        `${SELECT_MI_PEDIDO} where p.id_pedido = $1 and p.id_info_usuario = public.mi_info_usuario_id()`,
         [id],
       );
       return rows[0];

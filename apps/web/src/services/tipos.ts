@@ -41,10 +41,10 @@ export interface LineaPedidoGuardada extends LineaPedido {
 }
 
 /**
- * Estado del pago del pedido. En el prototipo solo existe "simulado" (no se cobra nada).
- * TODO (backend): con Mollie, 'pendiente' | 'pagado' | 'fallido' desde el webhook.
+ * Estado del pago del pedido. "simulado": pedidos de la demo (localStorage), sin cobro. El resto son
+ * los de la tabla estado_pago, que la API actualiza con Mollie (modo de pruebas).
  */
-export type EstadoPago = 'simulado';
+export type EstadoPago = 'simulado' | 'pendiente' | 'pagado' | 'fallido' | 'expirado' | 'cancelado' | 'reembolsado';
 
 export interface CambioEstado {
   estado: OrderStatus;

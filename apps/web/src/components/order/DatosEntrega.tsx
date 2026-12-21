@@ -26,7 +26,7 @@ export function DatosEntrega({
       <p className="flex items-center gap-2 font-semibold text-primary first-letter:uppercase">
         <span className="material-symbols-outlined text-secondary text-base">event</span>
         <span className="first-letter:uppercase">
-          {formatFechaEntrega(fechaEntrega)} · {franja}
+          {fechaEntrega ? `${formatFechaEntrega(fechaEntrega)} · ${franja}` : 'Día y hora por confirmar'}
         </span>
       </p>
       <p className="flex items-start gap-2 text-on-surface-variant">

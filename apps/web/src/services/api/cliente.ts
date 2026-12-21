@@ -4,6 +4,17 @@ import { API_URL } from '@/config/api';
 import { supabaseNavegador } from '@/lib/supabase/navegador';
 import { ServiceError } from '../errores';
 
+/** Error de la API con su código HTTP (p. ej. 404 para «no encontrado») */
+export class ErrorApi extends ServiceError {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = 'ErrorApi';
+  }
+}
+
 async function cabeceras(): Promise<Record<string, string>> {
   const base: Record<string, string> = { 'Content-Type': 'application/json' };
   const { data } = await supabaseNavegador().auth.getSession();
@@ -24,7 +35,7 @@ export async function llamarApi<T>(ruta: string, opciones: { method?: string; bo
 
   const datos = await respuesta.json().catch(() => null);
   if (respuesta.ok) return datos as T;
-  if (respuesta.status === 429) throw new ServiceError('Has enviado varias solicitudes seguidas. Espera un minuto y vuelve a intentarlo.');
+  if (respuesta.status === 429) throw new ErrorApi('Has enviado varias solicitudes seguidas. Espera un minuto y vuelve a intentarlo.', 429);
   const mensaje = typeof datos?.error === 'string' && respuesta.status < 500 ? datos.error : null;
-  throw new ServiceError(mensaje ?? 'La tienda no pudo procesar la solicitud. Inténtalo de nuevo en unos minutos.');
+  throw new ErrorApi(mensaje ?? 'La tienda no pudo procesar la solicitud. Inténtalo de nuevo en unos minutos.', respuesta.status);
 }

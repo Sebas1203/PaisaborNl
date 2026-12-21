@@ -24,3 +24,6 @@ export function establecerCatalogo(catalogo: Catalogo): void {
 }
 
 export const itemPorId = (id: string) => actual.find((i) => i.id === id);
+
+/** Para las líneas de pedidos de la base, que guardan el nombre y no el slug */
+export const itemPorNombre = (nombre: string) => actual.find((i) => i.nombre === nombre);

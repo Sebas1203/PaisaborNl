@@ -3,6 +3,7 @@
 // y el inventario (si NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY están configuradas).
 import { API_ACTIVA } from '@/config/api';
 import { SUPABASE_ACTIVO } from '@/config/supabase';
+import { apiPedidosService } from './api/pedidos';
 import { apiReservasService } from './api/reservas';
 import * as activos from './mock';
 import { supabaseAuthService } from './supabase/auth';
@@ -17,7 +18,9 @@ import type { PedidosService } from './pedidos';
 import type { ReservasService } from './reservas';
 
 export const authService: AuthService = SUPABASE_ACTIVO ? supabaseAuthService : activos.authService;
-export const pedidosService: PedidosService = activos.pedidosService;
+// Con la API: los pedidos nuevos y la consulta sin cuenta van a Supabase. «Mis pedidos» y el panel
+// siguen en la demo hasta conectarlos (siguientes pasos).
+export const pedidosService: PedidosService = API_ACTIVA ? { ...activos.pedidosService, ...apiPedidosService } : activos.pedidosService;
 export const inventarioService: InventarioService = SUPABASE_ACTIVO ? supabaseInventarioService : activos.inventarioService;
 // Con la API (NEXT_PUBLIC_API_URL): las solicitudes de catering se guardan en Supabase y envían correos
 export const reservasService: ReservasService = API_ACTIVA ? apiReservasService : activos.reservasService;

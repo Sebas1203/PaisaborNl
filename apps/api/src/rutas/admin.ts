@@ -42,6 +42,28 @@ function correoEntregado(p: PedidoAvisado) {
   };
 }
 
+// Aviso de «preparado»: en recogida, que ya puede pasar; a domicilio, que saldrá pronto
+function correoPreparado(p: PedidoAvisado) {
+  const recogida = p.tipo_entrega === 'recoger';
+  return {
+    asunto: recogida ? `Tu pedido ${p.codigo} está listo para recoger` : `Tu pedido ${p.codigo} está listo`,
+    texto: [
+      `Hola ${p.nombre_contacto ?? ''}:`.replace(' :', ':'),
+      '',
+      recogida
+        ? `Tu pedido ${p.codigo} ya está preparado. Puedes pasar a recogerlo en el día y la franja que elegiste.`
+        : `Tu pedido ${p.codigo} ya está preparado y saldrá pronto hacia tu dirección en el día y la franja que elegiste.`,
+      '',
+      'Si tienes cualquier duda, responde a este correo.',
+    ].join('\n'),
+  };
+}
+
+const AVISOS: Partial<Record<string, (p: PedidoAvisado) => { asunto: string; texto: string }>> = {
+  listo: correoPreparado,
+  entregado: correoEntregado,
+};
+
 const EsquemaAjusteStock = z.object({
   cantidad: z.number().refine((n) => n !== 0, 'La cantidad no puede ser 0'),
   tipo: z.enum(TIPOS_AJUSTE_STOCK),
@@ -99,8 +121,9 @@ export function rutasAdmin(app: FastifyInstance, ctx: Contexto) {
 
     // Aviso al cliente (después de guardar: un correo que falla no deshace el cambio). Las reservas de
     // catering tienen sus propios avisos en /admin/reservas.
-    if (estado === 'entregado' && pedido.tipo_pedido === 'normal' && pedido.email_contacto) {
-      const aviso = correoEntregado(pedido);
+    const redactar = AVISOS[estado];
+    if (redactar && pedido.tipo_pedido === 'normal' && pedido.email_contacto) {
+      const aviso = redactar(pedido);
       await ctx.correo.enviar(pedido.email_contacto, aviso.asunto, aviso.texto, { responderA: ctx.config.EMAIL_AVISOS });
     }
     return { id_pedido: pedido.id_pedido, codigo: pedido.codigo, estado };

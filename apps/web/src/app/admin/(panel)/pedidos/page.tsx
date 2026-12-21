@@ -4,7 +4,7 @@
 
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useMemo, useState } from 'react';
-import { EstadoBadge } from '@/components/order/EstadoPedido';
+import { EstadoBadge, etiquetaEstado } from '@/components/order/EstadoPedido';
 import { EstadoError, EstadoVacio, Skeleton } from '@/components/ui/Estados';
 import { PanelPedido } from '@/features/admin/PanelPedido';
 import { CabeceraAdmin, inputAdmin, PaginaAdmin, Paginacion, Tabla } from '@/features/admin/ui';
@@ -74,7 +74,7 @@ function PedidosAdmin() {
           <option value="todos">Todos los estados</option>
           {ESTADOS.map((e) => (
             <option key={e} value={e}>
-              {ORDER_STATUS_LABELS[e]}
+              {etiquetaEstado(e)}
             </option>
           ))}
         </select>

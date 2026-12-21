@@ -17,7 +17,8 @@ import { botonPeligro, botonPrimario } from './ui';
 
 // Detalle de pedido del admin: ítems con base e IVA, avance de estado en orden, cancelación e historial.
 // Con la API, el pedido se confirma solo cuando el cliente paga con Mollie; después la administradora
-// lo pasa a «en preparación» y a «entregado» (o recogido), y el cliente recibe un correo.
+// lo pasa a «en preparación», «preparado» y «entregado» (o recogido); con los dos últimos el cliente
+// recibe un correo.
 
 const PAGO: Record<Exclude<EstadoPago, 'simulado'>, string> = {
   pendiente: 'Pendiente de pago',
@@ -31,6 +32,7 @@ const PAGO: Record<Exclude<EstadoPago, 'simulado'>, string> = {
 /** Texto del botón que avanza el pedido al siguiente estado */
 function textoAvanzar(siguiente: OrderStatus, pedido: Pedido): string {
   if (siguiente === 'en_preparacion') return 'Empezar a preparar';
+  if (siguiente === 'listo') return 'Marcar como preparado';
   if (siguiente === 'entregado') return pedido.entrega === 'recogida' ? 'Marcar como recogido' : 'Marcar como entregado';
   if (siguiente === 'confirmado') return 'Confirmar pedido';
   return `Pasar a «${ORDER_STATUS_LABELS[siguiente]}»`;
@@ -123,7 +125,7 @@ export function PanelPedido({ pedido, onActualizado, onCerrar }: { pedido: Pedid
                 siguiente === 'entregado' ? setConfirmarEntrega(true) : void ejecutar(() => pedidosAdminService.cambiarEstado(pedido.id, siguiente, por))
               }
             >
-              <span className="material-symbols-outlined text-base">{siguiente === 'entregado' ? (recogida ? 'storefront' : 'local_shipping') : siguiente === 'en_preparacion' ? 'skillet' : 'arrow_forward'}</span>
+              <span className="material-symbols-outlined text-base">{siguiente === 'entregado' ? (recogida ? 'storefront' : 'local_shipping') : siguiente === 'en_preparacion' ? 'skillet' : siguiente === 'listo' ? 'inventory_2' : 'arrow_forward'}</span>
               {procesando ? 'Guardando…' : textoAvanzar(siguiente, pedido)}
             </button>
           ) : esperandoPago ? (
@@ -137,6 +139,11 @@ export function PanelPedido({ pedido, onActualizado, onCerrar }: { pedido: Pedid
             </button>
           )}
         </div>
+        {siguiente === 'listo' && (
+          <p className="text-xs text-on-surface-variant">
+            Cuando esté listo, márcalo como preparado{API_ACTIVA ? (recogida ? ': el cliente recibirá un correo de que ya puede pasar a recogerlo.' : ': el cliente recibirá un correo de que saldrá pronto.') : '.'}
+          </p>
+        )}
         {siguiente === 'entregado' && <p className="text-xs text-on-surface-variant">Cuando el cliente lo tenga, márcalo como {recogida ? 'recogido' : 'entregado'}: el cliente recibirá un correo.</p>}
         {siguiente === 'confirmado' && <p className="text-xs text-on-surface-variant">Al confirmar se descuenta el stock de cada ítem del inventario.</p>}
         <div className="pt-2">

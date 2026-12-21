@@ -15,7 +15,7 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   pendiente: 'Pendiente',
   confirmado: 'Confirmado',
   en_preparacion: 'En preparación',
-  listo: 'Listo',
+  listo: 'Preparado',
   enviado: 'Enviado',
   entregado: 'Entregado',
   cancelado: 'Cancelado',

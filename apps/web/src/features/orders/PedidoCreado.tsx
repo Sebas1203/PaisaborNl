@@ -247,9 +247,10 @@ export function HoraPedidoCreado() {
  * Barra de pasos: pedido registrado -> pago -> entrega o recogida. Con el pago confirmado el paso 2
  * queda hecho (✓) y el actual es la entrega o recogida; si no, el actual es el paso 2.
  */
-/** Paso en curso de la barra (0 a 3; 4 = todo hecho) según el estado del pedido y del pago */
+/** Paso en curso de la barra (0 a 4; 5 = todo hecho) según el estado del pedido y del pago */
 function pasoActual(estado: OrderStatus | undefined, pago: PagoCreado | null): number {
-  if (estado === 'entregado') return 4;
+  if (estado === 'entregado') return 5;
+  if (estado === 'listo') return 3;
   if (estado === 'en_preparacion' || estado === 'confirmado' || pago === 'pagado') return 2;
   return 1;
 }
@@ -261,6 +262,7 @@ export function PasosPedidoCreado() {
     <>Pedido registrado</>,
     <TextoPedidoCreado key="pago" parte="paso" />,
     <>En preparación</>,
+    <>Preparado</>,
     <SegunEntregaPedidoCreado key="entrega" domicilio="Entregado" recogida="Recogido" neutro="Entregado o recogido" />,
   ];
   return (

@@ -14,6 +14,7 @@ import { envioDe, lineasGuardadasConItem, totales } from '@/lib/pedidos';
 import { useAuth } from '@/providers/AuthProvider';
 import { mensajeDeError, pagosService, pedidosService, type PedidoPublico } from '@/services';
 import type { ResultadoPago } from '@/services/api/pagos';
+import type { DeliveryMethod } from '@/types';
 import { aPedidoPublico } from '@/services/pedidos';
 
 // Confirmación de compra (/checkout/exito), con y sin cuenta.
@@ -171,8 +172,18 @@ export function PedidoCreadoProvider({ children }: { children: React.ReactNode }
   return <Ctx.Provider value={estado}>{children}</Ctx.Provider>;
 }
 
-// Textos de la confirmación según cómo quedó el pago
-const TEXTOS = {
+// Textos de la confirmación según cómo quedó el pago. Los que dependen de si es entrega a domicilio
+// o recogida en la tienda van por método.
+type Texto = string | Record<DeliveryMethod, string>;
+type Parte = 'etiqueta' | 'subtitulo' | 'aviso' | 'paso' | 'metodo' | 'detalle' | 'estado' | 'siguiente';
+
+const HORA_POR_WHATSAPP: Record<DeliveryMethod, string> = {
+  domicilio: 'Te confirmaremos la hora de entrega por WhatsApp.',
+  recogida: 'Te confirmaremos por WhatsApp la hora a la que puedes pasar a recogerlo.',
+};
+
+// Con Mollie, los pagos fallidos, caducados o cancelados llevan a /checkout/error: aquí solo hay tres casos
+const TEXTOS: Record<'simulado' | 'pagado' | 'pendiente', Record<Parte, Texto>> = {
   simulado: {
     etiqueta: 'Pedido de prueba registrado',
     subtitulo: 'Lo hemos registrado como pendiente. Te avisaremos por WhatsApp cuando lo confirmemos.',
@@ -181,15 +192,23 @@ const TEXTOS = {
     metodo: 'Pago simulado',
     detalle: 'Pago de prueba: no se ha cobrado nada ni se ha conectado con ningún banco.',
     estado: 'Sin cobro (prueba)',
+    siguiente: 'El equipo revisa el pedido y te escribe por WhatsApp para confirmarlo. Puedes ver su estado en cualquier momento con el número de pedido.',
   },
   pagado: {
-    etiqueta: 'Pago recibido',
-    subtitulo: 'Tu pedido está confirmado. Te avisaremos por WhatsApp de la hora de entrega.',
+    etiqueta: 'Pago confirmado',
+    subtitulo: {
+      domicilio: 'Tu pedido está confirmado. Te avisaremos por WhatsApp de la hora de entrega.',
+      recogida: 'Tu pedido está confirmado. Te avisaremos por WhatsApp cuando esté listo para recoger.',
+    },
     aviso: 'La tienda está en modo de pruebas: el pago se simuló en Mollie y no se ha cobrado dinero real. Te enviamos la confirmación por correo. Guarda el número de pedido para consultarlo en «Seguir mi pedido».',
     paso: 'Pagado',
     metodo: 'Mollie (modo de pruebas)',
     detalle: 'Pago simulado en la página de Mollie: no se ha cobrado dinero real.',
     estado: 'Pagado',
+    siguiente: {
+      domicilio: 'Preparamos tu pedido para el día y la franja que elegiste y te escribimos por WhatsApp con la hora de entrega. Puedes ver su estado en cualquier momento con el número de pedido.',
+      recogida: 'Preparamos tu pedido para el día y la franja que elegiste y te escribimos por WhatsApp cuando esté listo para recoger. Puedes ver su estado en cualquier momento con el número de pedido.',
+    },
   },
   pendiente: {
     etiqueta: 'Pago pendiente',
@@ -199,15 +218,29 @@ const TEXTOS = {
     metodo: 'Mollie (modo de pruebas)',
     detalle: 'Mollie todavía no ha confirmado el pago. No se ha cobrado dinero real: la tienda está en modo de pruebas.',
     estado: 'Pendiente',
+    siguiente: 'En cuanto Mollie confirme el pago, confirmamos tu pedido y te escribimos por WhatsApp. Puedes ver su estado en cualquier momento con el número de pedido.',
   },
-} as const;
+};
 
-/** Texto de la confirmación que depende del pago (simulado, pagado o pendiente) */
-export function TextoPedidoCreado({ parte }: { parte: keyof (typeof TEXTOS)['simulado'] }) {
-  const { pago, cargando } = usePedidoCreado();
+/** Texto de la confirmación que depende del pago (simulado, pagado o pendiente) y del método de entrega */
+export function TextoPedidoCreado({ parte }: { parte: Parte }) {
+  const { pedido, pago, cargando } = usePedidoCreado();
   if (cargando) return <>…</>;
-  const textos = pago === 'pagado' ? TEXTOS.pagado : pago === 'simulado' ? TEXTOS.simulado : TEXTOS.pendiente;
-  return <>{textos[parte]}</>;
+  const texto = TEXTOS[pago === 'pagado' || pago === 'simulado' ? pago : 'pendiente'][parte];
+  if (typeof texto === 'string') return <>{texto}</>;
+  return <>{pedido ? texto[pedido.entrega] : '…'}</>;
+}
+
+/** Texto o icono según el pedido sea a domicilio o para recoger (neutro mientras carga) */
+export function SegunEntregaPedidoCreado({ domicilio, recogida, neutro }: { domicilio: React.ReactNode; recogida: React.ReactNode; neutro: React.ReactNode }) {
+  const { pedido } = usePedidoCreado();
+  return <>{!pedido ? neutro : pedido.entrega === 'recogida' ? recogida : domicilio}</>;
+}
+
+/** Aviso de que la hora se confirma por WhatsApp, con las palabras de entrega o de recogida */
+export function HoraPedidoCreado() {
+  const { pedido } = usePedidoCreado();
+  return <>{pedido ? HORA_POR_WHATSAPP[pedido.entrega] : 'Te confirmaremos la hora por WhatsApp.'}</>;
 }
 
 export function NumeroPedido() {

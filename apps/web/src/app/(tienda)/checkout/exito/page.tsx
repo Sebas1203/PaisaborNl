@@ -1,7 +1,7 @@
 // Generado por scripts/stitch-to-next.mjs desde docs/diseno-stitch/pantallas/pago_exitoso_pedido_confirmado_paisabor
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
-import { EnlacePedidoCreado, EntregaPedidoCreado, EnvioPedidoCreado, ImportePedidoCreado, NumeroPedido, OfertaCrearCuenta, PedidoCreadoProvider, ResumenPedidoCreado, TextoPedidoCreado } from '@/features/orders/PedidoCreado';
+import { EnlacePedidoCreado, EntregaPedidoCreado, EnvioPedidoCreado, ImportePedidoCreado, NumeroPedido, HoraPedidoCreado, OfertaCrearCuenta, PedidoCreadoProvider, ResumenPedidoCreado, SegunEntregaPedidoCreado, TextoPedidoCreado } from '@/features/orders/PedidoCreado';
 import { EMAIL_SOPORTE, whatsappLink, WHATSAPP_DISPLAY } from '@/config/contact';
 
 export default function CheckoutExitoPage() {
@@ -43,7 +43,7 @@ export default function CheckoutExitoPage() {
                   </span>
                   {' '}
                   <span>
-                    Entrega o recogida
+                    <SegunEntregaPedidoCreado domicilio="Entrega" recogida="Recogida" neutro="Entrega o recogida" />
                   </span>
                 </div>
               </div>
@@ -106,17 +106,17 @@ export default function CheckoutExitoPage() {
                     <div>
                       <div className="flex items-center justify-between mb-4">
                         <span className="text-[11px] font-label uppercase font-bold tracking-wider text-secondary">
-                          Modalidad de Entrega
+                          <SegunEntregaPedidoCreado domicilio="Entrega" recogida="Recogida" neutro="Entrega o recogida" />
                         </span>
                         {' '}
                         <span className="material-symbols-outlined text-primary">
-                          local_shipping
+                          <SegunEntregaPedidoCreado domicilio="local_shipping" recogida="storefront" neutro="local_shipping" />
                         </span>
                       </div>
                       <EntregaPedidoCreado />
                     </div>
                     <p className="text-[11px] text-on-surface-variant mt-3">
-                      Te confirmaremos la hora por WhatsApp.
+                      <HoraPedidoCreado />
                     </p>
                   </div>
                   <div className="bg-surface-container-low p-6 rounded-xl flex flex-col justify-between">
@@ -203,7 +203,7 @@ export default function CheckoutExitoPage() {
                           ¿Qué pasa ahora?
                         </h4>
                         <p className="text-xs text-on-surface-variant max-w-lg mt-0.5">
-                          El equipo revisa el pedido y te escribe por WhatsApp para confirmarlo. Puedes ver su estado en cualquier momento con el número de pedido.
+                          <TextoPedidoCreado parte="siguiente" />
                         </p>
                       </div>
                     </div>
@@ -237,7 +237,7 @@ export default function CheckoutExitoPage() {
                   </span>
                   {' '}
                   <span>
-                    ¿Dudas con tu entrega? Escríbenos{' '}
+                    ¿Dudas con tu pedido? Escríbenos{' '}
                     {EMAIL_SOPORTE && (
                       <>
                         a{' '}
@@ -248,7 +248,7 @@ export default function CheckoutExitoPage() {
                       </>
                     )}
                     por WhatsApp al{' '}
-                    <a className="text-primary font-semibold underline underline-offset-2" href={whatsappLink('Hola Paisabor, tengo una duda sobre la entrega de mi pedido.')} rel="noopener noreferrer" target="_blank">
+                    <a className="text-primary font-semibold underline underline-offset-2" href={whatsappLink('Hola Paisabor, tengo una duda sobre mi pedido.')} rel="noopener noreferrer" target="_blank">
                       {WHATSAPP_DISPLAY}
                     </a>
                   </span>

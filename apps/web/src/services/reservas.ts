@@ -57,7 +57,14 @@ function siguienteCodigo(lista: Reserva[]): string {
 export const mockReservasService: ReservasService = {
   async listar() {
     await espera();
-    return copia(tabla().sort((a, b) => b.fecha.localeCompare(a.fecha)));
+    // Como la API: primero los eventos de hoy en adelante (el más próximo arriba), después los pasados
+    const hoy = new Date(new Date().setHours(0, 0, 0, 0)).toISOString();
+    const pasada = (r: { fecha: string }) => r.fecha < hoy;
+    return copia(
+      tabla().sort((a, b) =>
+        pasada(a) !== pasada(b) ? (pasada(a) ? 1 : -1) : pasada(a) ? b.fecha.localeCompare(a.fecha) : a.fecha.localeCompare(b.fecha),
+      ),
+    );
   },
 
   async obtener(id) {

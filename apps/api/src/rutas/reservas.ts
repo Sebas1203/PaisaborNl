@@ -136,12 +136,20 @@ const AVISOS: Record<EstadoPanel, (r: FilaReserva) => { asunto: string; texto: s
   cancelada: correoCancelada,
 };
 
+// Inicio del día de hoy en Ámsterdam (para separar los eventos próximos de los pasados)
+const HOY_EN_AMSTERDAM = "(date_trunc('day', now() at time zone 'Europe/Amsterdam') at time zone 'Europe/Amsterdam')";
+
 export function rutasReservas(app: FastifyInstance, ctx: Contexto) {
-  // Todas las reservas de catering, de la fecha de evento más lejana a la más antigua
+  // Todas las reservas de catering: primero los eventos de hoy en adelante, el más próximo arriba;
+  // después los ya pasados, el más reciente primero. «Hoy» es el día en Ámsterdam.
   app.get('/admin/reservas', async (request) => {
     const admin = await exigirAdmin(ctx.db, request);
     return enTransaccion(ctx.db, admin.id, async (c) => {
-      const { rows } = await c.query(`${SELECT_RESERVAS} order by p.fecha_evento desc, p.id_pedido desc limit 500`);
+      const { rows } = await c.query(`${SELECT_RESERVAS}
+          order by p.fecha_evento < ${HOY_EN_AMSTERDAM},
+                   case when p.fecha_evento >= ${HOY_EN_AMSTERDAM} then p.fecha_evento end asc,
+                   p.fecha_evento desc, p.id_pedido desc
+          limit 500`);
       return rows;
     });
   });

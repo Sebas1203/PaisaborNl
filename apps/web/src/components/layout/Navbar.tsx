@@ -13,6 +13,7 @@ const isProductos = (path: string) =>
   path.startsWith('/catalogo') && !path.startsWith('/catalogo/platos-tipicos');
 const isMenus = (path: string) => path.startsWith('/menus') || path.startsWith('/catalogo/platos-tipicos');
 const isCatering = (path: string) => path.startsWith('/catering');
+const isQuienesSomos = (path: string) => path.startsWith('/quienes-somos');
 
 const TOP_LINKS = [
   { href: '/quienes-somos', label: 'Quiénes somos', active: (path: string) => path.startsWith('/quienes-somos') },
@@ -22,7 +23,9 @@ const TOP_LINKS = [
 ];
 
 const BOTTOM_LINKS = [
-  { href: '/', label: 'Inicio', icon: 'home', active: () => false },
+  // En móvil no hay barra superior: «Quiénes somos» se entra desde aquí.
+  // Inicio era un enlace redundante (redirige a /catalogo, igual que «Tienda»).
+  { href: '/quienes-somos', label: 'Nosotros', icon: 'info', active: isQuienesSomos },
   { href: '/catalogo', label: 'Tienda', icon: 'storefront', active: isProductos },
   { href: '/catering', label: 'Catering', icon: 'calendar_today', active: isCatering },
 ];

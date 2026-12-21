@@ -6,6 +6,7 @@ import { BrandLogo } from '@/components/BrandLogo';
 
 // Footer del catálogo (cat_logo_de_productos_tienda_online), compartido por las pantallas de cliente.
 const FOOTER_LINKS = [
+  { label: 'Quiénes somos', href: '/quienes-somos' },
   { label: 'Privacidad', href: '/privacidad' },
   { label: 'Términos', href: '/terminos' },
 ];

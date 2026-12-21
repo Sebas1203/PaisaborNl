@@ -1,4 +1,4 @@
-// Pagos con Mollie (modo de pruebas): crear el pago, webhook y comprobación al volver a la tienda.
+// Pagos con Mollie: crear el pago, webhook y comprobación al volver a la tienda.
 // Un pedido se identifica por número + correo, así pagan igual los clientes con cuenta y los invitados.
 import type { EstadoPago } from '@paisabor/shared';
 import type { FastifyBaseLogger, FastifyInstance } from 'fastify';

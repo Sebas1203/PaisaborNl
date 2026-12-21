@@ -1,5 +1,5 @@
 // Basado en docs/diseno-stitch/pantallas/pago_seguro_con_mollie_paisabor.
-// Con la API: el botón crea el pedido y lleva a la página de pago de Mollie (modo de pruebas); la
+// Con la API: el botón crea el pedido y lleva a la página de pago de Mollie; la
 // forma de pago se elige allí y esta web nunca ve datos bancarios ni de tarjeta.
 // Sin la API: pago simulado, sin ningún cobro.
 import Link from 'next/link';
@@ -33,11 +33,11 @@ export default function CheckoutPagoPage() {
             <div className="lg:col-span-7 flex flex-col gap-8">
               {API_ACTIVA ? (
                 <div role="note" className="flex items-start gap-3 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed p-5">
-                  <span className="material-symbols-outlined text-2xl shrink-0">science</span>
+                  <span className="material-symbols-outlined text-2xl shrink-0">lock</span>
                   <div className="space-y-1">
-                    <p className="font-headline font-bold text-lg">Modo de pruebas: no se cobra dinero real</p>
+                    <p className="font-headline font-bold text-lg">Pago seguro con Mollie</p>
                     <p className="text-sm leading-relaxed">
-                      La tienda todavía está en pruebas. En la página de Mollie podrás simular el pago sin usar tu banco ni tu tarjeta.
+                      Te llevamos a la página segura de Mollie para que elijas cómo pagar. Esta tienda no ve ni guarda los datos de tu banco ni de tu tarjeta.
                     </p>
                   </div>
                 </div>
@@ -68,7 +68,7 @@ export default function CheckoutPagoPage() {
                 <div className="space-y-3 pt-2">
                   <PagarButton className="w-full py-4 px-6 bg-secondary text-on-secondary rounded-lg font-headline font-bold text-base flex items-center justify-center gap-3 hover:bg-on-secondary-container transition-all active:scale-[0.99] shadow-md group disabled:opacity-50" />
                   <p className="text-center text-xs font-semibold text-on-surface-variant">
-                    {API_ACTIVA ? 'Modo de pruebas: no se cobra dinero real.' : 'Pago simulado: no se cobra nada.'}
+                    {API_ACTIVA ? 'Pago seguro con Mollie.' : 'Pago simulado: no se cobra nada.'}
                   </p>
                   <Link className="w-full py-3 px-4 text-center rounded-lg font-medium text-xs text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors flex items-center justify-center gap-1.5" href="/checkout">
                     <span className="material-symbols-outlined text-sm">arrow_back</span> Volver a entrega y datos
@@ -79,7 +79,7 @@ export default function CheckoutPagoPage() {
                   <Link className="underline hover:text-secondary" href="/terminos">
                     términos
                   </Link>{' '}
-                  de esta versión de prueba.
+                  y condiciones.
                 </p>
               </div>
             </div>

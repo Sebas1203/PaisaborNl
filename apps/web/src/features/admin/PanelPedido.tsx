@@ -22,7 +22,7 @@ import { botonPeligro, botonPrimario } from './ui';
 
 const PAGO: Record<Exclude<EstadoPago, 'simulado'>, string> = {
   pendiente: 'Pendiente de pago',
-  pagado: 'Pagado con Mollie (modo de pruebas)',
+  pagado: 'Pagado con Mollie',
   fallido: 'Pago fallido',
   expirado: 'Pago caducado',
   cancelado: 'Pago cancelado',

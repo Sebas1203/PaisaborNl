@@ -65,11 +65,6 @@ export function PagoNoCompletado() {
         )}{' '}
         y los productos siguen en tu canasta.
       </p>
-      {pagosService && (
-        <p className="rounded-lg bg-surface-container-low p-4 text-sm text-on-surface-variant leading-relaxed">
-          La tienda está en modo de pruebas: en la página de Mollie el pago se simula y nunca se cobra dinero real.
-        </p>
-      )}
       {aviso && (
         <p role="alert" className="text-sm font-semibold text-error">
           {aviso}

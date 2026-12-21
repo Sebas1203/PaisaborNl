@@ -16,8 +16,8 @@ const EsquemaConfig = z.object({
   DATABASE_URL: z.string().startsWith('postgres'),
   SUPABASE_URL: z.url(),
   SUPABASE_ANON_KEY: z.string().min(20),
-  // Regla del proyecto: Mollie siempre en modo de pruebas hasta nueva orden.
-  MOLLIE_API_KEY: z.string().startsWith('test_', 'Solo se admiten claves de prueba de Mollie (test_...)'),
+  // Mollie: acepta la clave de pruebas (test_...) o la de producción (live_...).
+  MOLLIE_API_KEY: z.string().regex(/^(test|live)_/, 'La clave de Mollie debe empezar por test_ o live_'),
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().optional(),
   // Buzón del negocio que recibe los avisos (reservas nuevas). Vacío = no se avisa.

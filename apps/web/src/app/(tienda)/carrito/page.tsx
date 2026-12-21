@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { ItemImage } from '@/components/ItemImage';
 import { Go } from '@/components/ui/Go';
+import { API_ACTIVA } from '@/config/api';
 import { costeEnvio, textoEnvio } from '@/config/envio';
 import { useCart } from '@/features/cart/CartProvider';
 import { guardarEntregaElegida, leerEntregaElegida } from '@/features/cart/datosCheckout';
@@ -174,7 +175,9 @@ export default function CarritoPage() {
                   <span className="material-symbols-outlined text-outline-variant text-3xl">account_balance</span>
                 </div>
                 <p className="mt-8 text-center text-xs text-on-surface-variant leading-relaxed">
-                  Pago simulado: no se cobra nada. En la tienda definitiva se pagará con iDEAL o tarjeta.
+                  {API_ACTIVA
+                    ? 'Pago seguro con Mollie: podrás pagar con iDEAL o tarjeta.'
+                    : 'Pago simulado: no se cobra nada.'}
                 </p>
               </div>
             </aside>

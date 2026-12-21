@@ -243,6 +243,46 @@ export function HoraPedidoCreado() {
   return <>{pedido ? HORA_POR_WHATSAPP[pedido.entrega] : 'Te confirmaremos la hora por WhatsApp.'}</>;
 }
 
+/**
+ * Barra de pasos: pedido registrado -> pago -> entrega o recogida. Con el pago confirmado el paso 2
+ * queda hecho (✓) y el actual es la entrega o recogida; si no, el actual es el paso 2.
+ */
+export function PasosPedidoCreado() {
+  const { pago, cargando } = usePedidoCreado();
+  const actual = !cargando && pago === 'pagado' ? 2 : 1;
+  const pasos = [
+    <>Pedido registrado</>,
+    <TextoPedidoCreado key="pago" parte="paso" />,
+    <SegunEntregaPedidoCreado key="entrega" domicilio="Entrega" recogida="Recogida" neutro="Entrega o recogida" />,
+  ];
+  return (
+    <ol aria-label="Estado del pedido" className="flex items-center justify-between max-w-xl mx-auto mb-10 px-6 py-3 bg-surface-container rounded-full text-xs font-label">
+      {pasos.map((texto, i) => {
+        const hecho = i < actual;
+        const esActual = i === actual;
+        return (
+          <li key={i} className="contents">
+            {i > 0 && <span aria-hidden className={`h-[2px] w-8 sm:w-16 ${i <= actual ? 'bg-secondary/30' : 'bg-surface-dim'}`} />}
+            <span
+              aria-current={esActual ? 'step' : undefined}
+              className={`flex items-center gap-2 ${hecho ? 'text-secondary font-semibold' : esActual ? 'text-primary font-medium' : 'text-on-surface-variant/70'}`}
+            >
+              <span
+                className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${
+                  hecho ? 'bg-secondary text-on-secondary' : esActual ? 'bg-primary text-surface-bright' : 'bg-surface-variant'
+                }`}
+              >
+                {hecho ? '✓' : i + 1}
+              </span>
+              <span>{texto}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export function NumeroPedido() {
   const { pedido } = usePedidoCreado();
   return <>#{pedido?.id ?? '…'}</>;

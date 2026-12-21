@@ -1,7 +1,7 @@
 // Generado por scripts/stitch-to-next.mjs desde docs/diseno-stitch/pantallas/pago_exitoso_pedido_confirmado_paisabor
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
-import { EnlacePedidoCreado, EntregaPedidoCreado, EnvioPedidoCreado, ImportePedidoCreado, NumeroPedido, HoraPedidoCreado, OfertaCrearCuenta, PedidoCreadoProvider, ResumenPedidoCreado, SegunEntregaPedidoCreado, TextoPedidoCreado } from '@/features/orders/PedidoCreado';
+import { EnlacePedidoCreado, EntregaPedidoCreado, EnvioPedidoCreado, ImportePedidoCreado, NumeroPedido, HoraPedidoCreado, OfertaCrearCuenta, PasosPedidoCreado, PedidoCreadoProvider, ResumenPedidoCreado, SegunEntregaPedidoCreado, TextoPedidoCreado } from '@/features/orders/PedidoCreado';
 import { EMAIL_SOPORTE, whatsappLink, WHATSAPP_DISPLAY } from '@/config/contact';
 
 export default function CheckoutExitoPage() {
@@ -16,37 +16,7 @@ export default function CheckoutExitoPage() {
             <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-secondary-fixed/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
             <div className="absolute top-96 right-10 w-96 h-96 bg-tertiary-fixed/30 rounded-full blur-3xl pointer-events-none -z-10"></div>
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-              <div className="flex items-center justify-between max-w-xl mx-auto mb-10 px-6 py-3 bg-surface-container rounded-full text-xs font-label">
-                <div className="flex items-center gap-2 text-secondary font-semibold">
-                  <span className="w-5 h-5 rounded-full bg-secondary text-on-secondary flex items-center justify-center text-[10px]">
-                    ✓
-                  </span>
-                  {' '}
-                  <span>
-                    Pedido registrado
-                  </span>
-                </div>
-                <div className="h-[2px] w-8 sm:w-16 bg-secondary/30"></div>
-                <div className="flex items-center gap-2 text-primary font-medium">
-                  <span className="w-5 h-5 rounded-full bg-primary text-surface-bright flex items-center justify-center text-[10px]">
-                    2
-                  </span>
-                  {' '}
-                  <span>
-                    <TextoPedidoCreado parte="paso" />
-                  </span>
-                </div>
-                <div className="h-[2px] w-8 sm:w-16 bg-surface-dim"></div>
-                <div className="flex items-center gap-2 text-on-surface-variant/70">
-                  <span className="w-5 h-5 rounded-full bg-surface-variant flex items-center justify-center text-[10px]">
-                    3
-                  </span>
-                  {' '}
-                  <span>
-                    <SegunEntregaPedidoCreado domicilio="Entrega" recogida="Recogida" neutro="Entrega o recogida" />
-                  </span>
-                </div>
-              </div>
+              <PasosPedidoCreado />
               <div className="relative bg-surface-container-lowest rounded-xl shadow-xl p-6 sm:p-10 lg:p-14 overflow-hidden">
                 <div className="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-surface-container-low flex items-center justify-center select-none pointer-events-none opacity-50">
                   <span className="font-headline font-extrabold text-xs text-primary/30 tracking-widest uppercase [transform:rotate(25deg)]">

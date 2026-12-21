@@ -1,5 +1,6 @@
 // Generado por scripts/stitch-to-next.mjs desde docs/diseno-stitch/pantallas/pago_exitoso_pedido_confirmado_paisabor
 /* eslint-disable @next/next/no-img-element */
+import { API_ACTIVA } from '@/config/api';
 import Link from 'next/link';
 import { EnlacePedidoCreado, EntregaPedidoCreado, EnvioPedidoCreado, ImportePedidoCreado, NumeroPedido, HoraPedidoCreado, OfertaCrearCuenta, PasosPedidoCreado, PedidoCreadoProvider, ResumenPedidoCreado, SegunEntregaPedidoCreado, TextoPedidoCreado } from '@/features/orders/PedidoCreado';
 import { EMAIL_SOPORTE, whatsappLink, WHATSAPP_DISPLAY } from '@/config/contact';
@@ -30,9 +31,12 @@ export default function CheckoutExitoPage() {
                         check_circle
                       </span>
                     </div>
-                    <div className="absolute -bottom-1 -right-1 bg-surface-container-high px-2 py-0.5 rounded-full text-[10px] tracking-wider font-label font-bold text-primary uppercase shadow-xs">
-                      Prueba
-                    </div>
+                    {/* Sin la API el pedido es una prueba (pago simulado); con Mollie el pago es real */}
+                    {!API_ACTIVA && (
+                      <div className="absolute -bottom-1 -right-1 bg-surface-container-high px-2 py-0.5 rounded-full text-[10px] tracking-wider font-label font-bold text-primary uppercase shadow-xs">
+                        Prueba
+                      </div>
+                    )}
                   </div>
                   <span className="text-xs uppercase tracking-[0.2em] font-label font-bold text-secondary mb-2">
                     <TextoPedidoCreado parte="etiqueta" />

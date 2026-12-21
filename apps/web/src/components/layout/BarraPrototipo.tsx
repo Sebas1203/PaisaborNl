@@ -4,12 +4,14 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ConfirmDialog } from '@/components/ui/Modal';
 import { FEEDBACK_URL } from '@/config/prototipo';
+import { API_ACTIVA } from '@/config/api';
 import { SUPABASE_ACTIVO } from '@/config/supabase';
 import { reiniciarDatosPrueba } from '@/lib/prototipo';
 
 // Barra fija "Prototipo de prueba" para la fase de pruebas con usuarios: explica que el pago es
 // simulado, enlaza al formulario de comentarios (si NEXT_PUBLIC_FEEDBACK_URL está definida) y
 // permite reiniciar los datos de prueba. Se puede plegar; el estado se recuerda en la pestaña.
+// Con la API (pedidos y pagos reales con Mollie) no se muestra: la tienda ya no es una prueba.
 
 const CLAVE_OCULTA = 'paisabor:barra-prototipo';
 // Pantallas sin la navegación inferior móvil de la tienda
@@ -48,6 +50,8 @@ export function BarraPrototipo() {
   // En la tienda, en móvil, la barra va encima de la navegación inferior fija
   const conNavMovil = !SIN_NAV_MOVIL.some((base) => pathname === base || pathname.startsWith(`${base}/`));
   const posicion = conNavMovil ? 'bottom-20 md:bottom-0' : 'bottom-0';
+
+  if (API_ACTIVA) return null;
 
   return (
     <>

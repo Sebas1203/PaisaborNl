@@ -50,8 +50,6 @@ export default function CatalogoPage() {
     return list;
   }, [query, filtro, sort, filtros]);
 
-  const [featured, ...rest] = items;
-
   return (
     <div className="bg-surface font-body text-on-surface antialiased">
       <main className="pt-24 pb-32 md:pb-24 max-w-7xl mx-auto px-4 md:px-8">
@@ -117,8 +115,7 @@ export default function CatalogoPage() {
               <p className="font-body text-on-surface-variant">No encontramos nada para «{query}». Prueba con «empanada», «bebida» o «típico».</p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                {featured && <FeaturedCard item={featured} onAdd={() => addItem(featured.id)} />}
-                {rest.map((item) => (
+                {items.map((item) => (
                   <ItemCard key={item.id} item={item} onAdd={() => addItem(item.id)} />
                 ))}
               </div>
@@ -142,47 +139,25 @@ function Precio({ item, className }: { item: ItemCatalogo; className: string }) 
   );
 }
 
-function Accion({ item, onAdd, large }: { item: ItemCatalogo; onAdd: () => void; large?: boolean }) {
+function Accion({ item, onAdd }: { item: ItemCatalogo; onAdd: () => void }) {
   return (
     <button
       aria-label={`Añadir ${item.nombre} al carrito`}
-      className={`bg-primary text-on-primary rounded-lg ${large ? 'p-3 shadow-xs' : 'p-2'} hover:bg-primary-container hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-center`}
+      className="bg-primary text-on-primary rounded-lg p-2 hover:bg-primary-container hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-center"
       onClick={onAdd}
     >
-      <span className={`material-symbols-outlined ${large ? '' : 'text-sm'}`}>{large ? 'add_shopping_cart' : 'add'}</span>
+      <span className="material-symbols-outlined text-sm">add</span>
     </button>
   );
 }
 
-// Tarjeta grande (primer ítem de la lista)
-function FeaturedCard({ item, onAdd }: { item: ItemCatalogo; onAdd: () => void }) {
-  return (
-    <article className="col-span-1 sm:col-span-2 lg:col-span-2 group flex flex-col sm:flex-row bg-surface-container-lowest rounded-lg overflow-hidden relative">
-      <div className="sm:w-1/2 bg-surface-container-low h-64 sm:h-auto overflow-hidden">
-        <ItemImage
-          src={item.imagen}
-          alt={item.nombre}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-        />
-      </div>
-      <div className="sm:w-1/2 p-6 flex flex-col justify-center bg-surface">
-        <h2 className="font-display text-2xl font-bold text-primary mb-2">
-          <Link href={enlaceItem(item)}>{item.nombre}</Link>
-        </h2>
-        {textoDescripcion(item) && <p className="font-body text-on-surface-variant text-sm mb-4 line-clamp-3">{textoDescripcion(item)}</p>}
-        <div className="flex items-end justify-between mt-auto pt-4">
-          <Precio item={item} className="font-body text-xl font-semibold text-primary" />
-          <Accion item={item} onAdd={onAdd} large />
-        </div>
-      </div>
-    </article>
-  );
-}
-
+// Todas las tarjetas miden lo mismo: imagen de alto fijo y espacio reservado para dos líneas de
+// título y tres de descripción, aunque el artículo no tenga descripción.
 function ItemCard({ item, onAdd }: { item: ItemCatalogo; onAdd: () => void }) {
+  const descripcion = textoDescripcion(item);
   return (
-    <article className="group flex flex-col bg-surface-container-lowest rounded-lg overflow-hidden">
-      <div className="bg-surface-container-low h-56 overflow-hidden relative">
+    <article className="group flex flex-col h-full bg-surface-container-lowest rounded-lg overflow-hidden">
+      <div className="bg-surface-container-low h-56 shrink-0 overflow-hidden relative">
         <ItemImage
           src={item.imagen}
           alt={item.nombre}
@@ -190,12 +165,12 @@ function ItemCard({ item, onAdd }: { item: ItemCatalogo; onAdd: () => void }) {
         />
       </div>
       <div className="p-5 flex flex-col flex-grow bg-surface">
-        <h3 className="font-display text-xl font-bold text-primary mb-1">
+        <h3 className="font-display text-xl font-bold text-primary mb-1 line-clamp-2 min-h-[3.5rem]">
           <Link href={enlaceItem(item)}>{item.nombre}</Link>
         </h3>
-        {textoDescripcion(item) && (
-          <p className="font-body text-on-surface-variant text-sm mb-4 line-clamp-2">{textoDescripcion(item)}</p>
-        )}
+        <p className="font-body text-on-surface-variant text-sm line-clamp-3 min-h-[3.75rem]" title={descripcion || undefined}>
+          {descripcion}
+        </p>
         <div className="flex items-center justify-between mt-auto pt-4">
           <Precio item={item} className="font-body text-lg font-semibold text-primary" />
           <Accion item={item} onAdd={onAdd} />

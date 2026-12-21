@@ -84,10 +84,12 @@ export default function ProductosPage() {
   );
 }
 
+// Todas las tarjetas miden lo mismo: espacio reservado para dos líneas de título y tres de descripción.
 function ProductoCard({ producto }: { producto: Producto }) {
+  const descripcion = textoDescripcion(producto);
   return (
     <article
-      className="group bg-surface rounded-lg overflow-hidden flex flex-col transition-transform duration-500 hover:-translate-y-2"
+      className="group bg-surface rounded-lg overflow-hidden flex flex-col h-full transition-transform duration-500 hover:-translate-y-2"
       style={{ boxShadow: '0 10px 40px -10px rgba(28, 28, 25, 0.05)' }}
     >
       <div className="relative bg-surface-container-low aspect-[4/3] overflow-hidden">
@@ -98,17 +100,17 @@ function ProductoCard({ producto }: { producto: Producto }) {
         />
       </div>
       <div className="p-6 flex flex-col flex-grow bg-surface">
-        <div className="flex justify-between items-start mb-2">
-          <h3 className="font-headline font-bold text-xl text-primary">{producto.nombre}</h3>
-          <span className="font-headline font-bold text-lg text-secondary">
+        <div className="flex justify-between items-start gap-4 mb-2">
+          <h3 className="font-headline font-bold text-xl text-primary line-clamp-2 min-h-[3.5rem]">{producto.nombre}</h3>
+          <span className="font-headline font-bold text-lg text-secondary text-right shrink-0">
             {formatEUR(producto.precio)}
             {/* precio provisional si precioEstimado */}
             {producto.precioEstimado && <span className="block text-xs font-normal">Precio estimado</span>}
           </span>
         </div>
-        {textoDescripcion(producto) && (
-          <p className="font-body text-sm text-on-surface-variant mb-6 flex-grow">{textoDescripcion(producto)}</p>
-        )}
+        <p className="font-body text-sm text-on-surface-variant mb-6 line-clamp-3 min-h-[3.75rem]" title={descripcion || undefined}>
+          {descripcion}
+        </p>
         <AddToCartButton
           itemId={producto.id}
           className="mt-auto w-full bg-primary text-on-primary font-label font-medium rounded-lg py-3 px-4 flex items-center justify-center gap-2 hover:bg-primary-container transition-colors duration-300 shadow-[0_4px_14px_0_rgba(51,33,13,0.15)] group/btn"

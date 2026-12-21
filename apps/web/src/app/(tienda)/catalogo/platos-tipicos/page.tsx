@@ -41,9 +41,7 @@ export default async function PlatosTipicosPage() {
               </p>
             </div>
           </section>
-          {secciones.map((seccion, i) => {
-            const [destacado, ...resto] = seccion.platos;
-            return (
+          {secciones.map((seccion, i) => (
               <section
                 key={seccion.id}
                 id={seccion.id}
@@ -63,14 +61,12 @@ export default async function PlatosTipicosPage() {
                   )}
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
-                  {i === 0 && destacado ? <PlatoDestacado plato={destacado} /> : destacado && <PlatoCard plato={destacado} />}
-                  {resto.map((plato) => (
+                  {seccion.platos.map((plato) => (
                     <PlatoCard key={plato.id} plato={plato} />
                   ))}
                 </div>
               </section>
-            );
-          })}
+          ))}
         </main>
       </div>
     </>
@@ -87,63 +83,30 @@ function Precio({ plato, className }: { plato: Plato; className: string }) {
   );
 }
 
-function PlatoDestacado({ plato }: { plato: Plato }) {
-  return (
-    <article className="md:col-span-12 lg:col-span-8 group relative bg-surface-container-lowest rounded-[1.5rem] overflow-hidden flex flex-col md:flex-row">
-      <div className="w-full md:w-1/2 h-64 md:h-auto relative">
-        <ItemImage
-          src={plato.imagen}
-          alt={plato.nombre}
-          className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-        />
-        <div className="absolute inset-0 shadow-[inset_0_0_40px_rgba(28,28,25,0.1)]"></div>
-      </div>
-      <div className="w-full md:w-1/2 p-8 lg:p-10 flex flex-col justify-between bg-surface-container-lowest relative z-10">
-        <div>
-          <div className="flex justify-between items-start mb-4 gap-4">
-            <h3 className="font-display font-bold text-2xl lg:text-3xl text-primary tracking-tight">{plato.nombre}</h3>
-            <Precio plato={plato} className="font-headline font-semibold text-xl text-secondary text-right" />
-          </div>
-          {textoDescripcion(plato) && <p className="font-body text-on-surface-variant leading-relaxed mb-6">{textoDescripcion(plato)}</p>}
-        </div>
-        <AddToCartButton
-          itemId={plato.id}
-          href="/carrito"
-          className="mt-6 w-full bg-primary text-on-primary font-label font-medium py-4 px-6 rounded-xl hover:bg-primary-container transition-colors duration-300 flex items-center justify-center gap-2 active:scale-95"
-        >
-          <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>
-            add_shopping_cart
-          </span>{' '}
-          Añadir al carrito
-        </AddToCartButton>
-      </div>
-    </article>
-  );
-}
-
+// Todas las tarjetas miden lo mismo: imagen de alto fijo y espacio reservado para dos líneas de
+// título y tres de descripción, aunque el plato no tenga descripción.
 function PlatoCard({ plato }: { plato: Plato }) {
+  const descripcion = textoDescripcion(plato);
   const accion =
     'w-full bg-secondary-container text-on-secondary-container font-label font-medium py-3 px-4 rounded-xl hover:bg-secondary hover:text-on-secondary transition-colors duration-300 flex items-center justify-center gap-2 active:scale-95';
   return (
-    <article className="md:col-span-6 lg:col-span-4 group bg-surface-container-lowest rounded-[1.5rem] p-6 lg:p-8 flex flex-col">
-      <div className="w-full h-48 mb-6 relative rounded-xl overflow-hidden">
+    <article className="md:col-span-6 lg:col-span-4 group bg-surface-container-lowest rounded-[1.5rem] p-6 lg:p-8 flex flex-col h-full">
+      <div className="w-full h-48 shrink-0 mb-6 relative rounded-xl overflow-hidden">
         <ItemImage
           src={plato.imagen}
           alt={plato.nombre}
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
       </div>
-      <div className="flex-grow flex flex-col justify-between">
-        <div>
-          <div className="flex justify-between items-start mb-3 gap-4">
-            <h3 className="font-display font-bold text-xl text-primary tracking-tight">{plato.nombre}</h3>
-            <Precio plato={plato} className="font-headline font-semibold text-lg text-secondary text-right" />
-          </div>
-          {textoDescripcion(plato) && (
-            <p className="font-body text-sm text-on-surface-variant leading-relaxed mb-6">{textoDescripcion(plato)}</p>
-          )}
+      <div className="flex-grow flex flex-col">
+        <div className="flex justify-between items-start mb-3 gap-4">
+          <h3 className="font-display font-bold text-xl text-primary tracking-tight line-clamp-2 min-h-[3.5rem]">{plato.nombre}</h3>
+          <Precio plato={plato} className="font-headline font-semibold text-lg text-secondary text-right shrink-0" />
         </div>
-        <AddToCartButton itemId={plato.id} className={`mt-6 ${accion}`}>
+        <p className="font-body text-sm text-on-surface-variant leading-relaxed line-clamp-3 min-h-[4.3rem] mb-6" title={descripcion || undefined}>
+          {descripcion}
+        </p>
+        <AddToCartButton itemId={plato.id} className={`mt-auto ${accion}`}>
           <span className="material-symbols-outlined">add</span> Añadir
         </AddToCartButton>
       </div>

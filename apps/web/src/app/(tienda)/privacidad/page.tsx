@@ -1,15 +1,8 @@
 import Link from 'next/link';
 import { whatsappLink, WHATSAPP_DISPLAY } from '@/config/contact';
-import { API_ACTIVA } from '@/config/api';
-import { SUPABASE_ACTIVO } from '@/config/supabase';
+import { EMPRESA } from '@/config/empresa';
 
-export const metadata = { title: 'Privacidad — Paisabor (prototipo)' };
-
-// Texto para la fase de pruebas: describe lo que hace HOY el prototipo. Con Supabase activo las
-// cuentas se guardan en la base y, con la API, también las solicitudes de catering; los pedidos y el
-// carrito siguen en el navegador.
-// TODO (antes de abrir la tienda real): política de privacidad completa según el RGPD / AVG,
-// revisada por quien corresponda, cuando haya backend (Supabase), pagos (Mollie) y correos.
+export const metadata = { title: 'Privacidad — Paisabor Típico' };
 
 function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
@@ -23,108 +16,101 @@ function Seccion({ titulo, children }: { titulo: string; children: React.ReactNo
 export default function PrivacidadPage() {
   return (
     <main className="max-w-3xl mx-auto px-6 pt-32 pb-20 space-y-8">
-      <header className="space-y-3">
+      <header className="space-y-2">
         <h1 className="font-headline text-3xl sm:text-4xl font-bold text-primary tracking-tight">Privacidad</h1>
-        <div role="note" className="flex items-start gap-3 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed p-4">
-          <span className="material-symbols-outlined shrink-0">science</span>
-          <p className="text-sm leading-relaxed">
-            <strong>Esta web es un prototipo de prueba</strong> de la tienda de Paisabor. No se venden ni se entregan productos de verdad y
-            el pago es simulado: no se cobra nada.
-          </p>
-        </div>
+        <p className="text-sm text-on-surface-variant">Última actualización: 21 de diciembre de 2026.</p>
       </header>
 
-      <Seccion titulo="Qué datos se piden">
+      <Seccion titulo="Responsable">
         <p>
-          Para hacer un pedido de prueba se piden nombre, correo, teléfono y, si eliges domicilio, la dirección. En la solicitud de catering,
-          además, los datos del evento. Si creas una cuenta, también se guarda tu contraseña (cifrada).
+          El responsable del tratamiento es {EMPRESA.marcaCorta} ({EMPRESA.nombreFiscal}), con domicilio fiscal en {EMPRESA.direccionFiscal} y
+          número de registro mercantil (KvK) {EMPRESA.kvk}. Puedes contactarnos en{' '}
+          <a className="text-secondary font-semibold hover:underline" href={`mailto:${EMPRESA.email}`}>{EMPRESA.email}</a> o por WhatsApp al{' '}
+          {WHATSAPP_DISPLAY}.
         </p>
       </Seccion>
 
-      <Seccion titulo="Dónde se guardan">
-        {SUPABASE_ACTIVO ? (
-          <>
-            <p>
-              Si creas una cuenta, tu nombre, correo, teléfono, dirección de entrega y contraseña (cifrada) se guardan en nuestra base de datos,
-              alojada en Supabase en la Unión Europea (Irlanda). Solo el equipo de Paisabor puede verlos. Para confirmar la cuenta o recuperar la
-              contraseña te enviamos correos a través de nuestro proveedor de correo (Resend).
-            </p>
-            {API_ACTIVA ? (
-              <>
-                <p>
-                  Las solicitudes de catering se guardan en esa misma base de datos para que podamos preparar el presupuesto. Al enviarla te
-                  mandamos un correo con el resumen y avisamos por correo al equipo de Paisabor.
-                </p>
-                <p>
-                  Los pedidos de esta versión de prueba se guardan <strong>solo en tu navegador</strong>, en este dispositivo, y no nos llegan.
-                </p>
-              </>
-            ) : (
-              <p>
-                Los pedidos y las solicitudes de catering de esta versión de prueba se guardan <strong>solo en tu navegador</strong>, en este
-                dispositivo, y no nos llegan.
-              </p>
-            )}
-          </>
-        ) : (
-          <p>
-            En esta versión de prueba los datos se guardan <strong>solo en tu navegador</strong>, en este dispositivo. No se envían a ninguna base
-            de datos ni a terceros, y nadie del equipo puede verlos desde otro equipo.
-          </p>
-        )}
+      <Seccion titulo="Qué datos tratamos">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Datos de contacto: nombre, correo electrónico, teléfono y dirección de entrega.</li>
+          <li>Datos del pedido: platos, importes, fecha, franja de entrega o recogida y notas.</li>
+          <li>Si creas una cuenta: nombre, correo, teléfono, dirección y contraseña cifrada.</li>
+          <li>Datos del catering: tipo de evento, fecha, número de invitados, lugar y observaciones.</li>
+          <li>Datos técnicos: dirección IP y registros de acceso que guarda el proveedor de alojamiento.</li>
+        </ul>
+        <p>No almacenamos los datos completos de tu tarjeta. El pago se gestiona a través de Mollie.</p>
+      </Seccion>
+
+      <Seccion titulo="Para qué y con qué base legal">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Gestionar tu pedido, el pago, la entrega o recogida y la atención al cliente: ejecución del contrato.</li>
+          <li>Responder a las solicitudes de catering y preparar el presupuesto: medidas precontractuales a petición tuya.</li>
+          <li>Emitir facturas y llevar la contabilidad: obligación legal.</li>
+          <li>Proteger la tienda frente al fraude y resolver incidencias: interés legítimo.</li>
+        </ul>
+        <p>No usamos tus datos para enviarte publicidad sin tu consentimiento.</p>
+      </Seccion>
+
+      <Seccion titulo="Cuánto tiempo los guardamos">
         <p>
-          El servicio que aloja la web puede registrar datos técnicos de la visita, como la dirección IP, en sus registros habituales.
+          Los datos de pedidos y facturación se conservan mientras sean necesarios para tu pedido y, después, durante los plazos legales de
+          conservación (con carácter general, 7 años para la documentación administrativa y contable). Los datos de tu cuenta se guardan hasta que
+          solicites su baja. Las solicitudes de catering se conservan durante su tramitación y los plazos legales aplicables. Los registros
+          técnicos del alojamiento se conservan según sus plazos habituales.
         </p>
       </Seccion>
 
-      <Seccion titulo="Recomendación">
+      <Seccion titulo="Con quién compartimos">
+        <ul className="list-disc space-y-1 pl-5">
+          <li><strong>Supabase</strong>: base de datos y autenticación; la base está alojada en la Unión Europea (Irlanda).</li>
+          <li><strong>Mollie</strong>: proveedor de pagos.</li>
+          <li><strong>Resend</strong>: envío de correos de confirmación y avisos.</li>
+          <li><strong>Proveedor de alojamiento (Coolify/Hetzner)</strong>: sirve la web y la API.</li>
+        </ul>
         <p>
-          {SUPABASE_ACTIVO
-            ? 'En los pedidos de prueba puedes usar datos inventados; para crear una cuenta necesitas un correo real, porque te llega un enlace de confirmación. '
-            : 'Puedes usar datos inventados: la prueba funciona igual. '}
-          No escribas datos bancarios ni de tarjeta en ninguna parte de la web.
+          No vendemos tus datos. Si nos escribes por WhatsApp, usas un servicio de Meta sujeto a sus propias condiciones. Si algún proveedor trata
+          datos fuera del Espacio Económico Europeo, se aplican las garantías contractuales previstas por la normativa.
         </p>
       </Seccion>
 
-      <Seccion titulo="Cómo borrarlos">
-        {SUPABASE_ACTIVO ? (
-          <p>
-            Pulsa «Reiniciar datos de prueba» en la barra inferior, o borra los datos de este sitio en tu navegador, y desaparecen los pedidos
-            {API_ACTIVA ? ' de prueba. Para borrar tu cuenta o tus solicitudes de catering, ' : ' y las solicitudes de prueba. Para borrar tu cuenta y sus datos, '}
-            escríbenos por WhatsApp y los eliminamos.
-          </p>
-        ) : (
-          <p>
-            Pulsa «Reiniciar datos de prueba» en la barra inferior, o borra los datos de este sitio en tu navegador, y desaparecen pedidos, cuentas y
-            solicitudes de prueba.
-          </p>
-        )}
+      <Seccion titulo="Tus derechos">
+        <p>
+          Puedes solicitar el acceso, la rectificación, la supresión, la limitación, la oposición o la portabilidad de tus datos escribiéndonos a{' '}
+          {EMPRESA.email}. Responderemos en el plazo legal. Si consideras que no hemos atendido bien tu solicitud, puedes reclamar ante la
+          autoridad neerlandesa de protección de datos (Autoriteit Persoonsgegevens, autoriteitpersoonsgegevens.nl).
+        </p>
       </Seccion>
 
-      <Seccion titulo="Comentarios">
+      <Seccion titulo="Cookies y seguridad">
         <p>
-          Si dejas comentarios con el botón «Dejar comentarios», se envían a un formulario externo que tiene su propia política de privacidad. No
-          incluyas datos personales que no quieras compartir.
+          Usamos solo cookies y almacenamiento técnico necesarios para mantener tu sesión y tu carrito. No usamos cookies publicitarias ni
+          herramientas de analítica. Puedes borrar los datos de tu navegador en cualquier momento. Aplicamos medidas técnicas y organizativas
+          para proteger tus datos.
+        </p>
+      </Seccion>
+
+      <Seccion titulo="Cambios">
+        <p>
+          Podemos actualizar esta política para reflejar cambios en la tienda o en la normativa. La versión publicada en esta página es la
+          vigente.
         </p>
       </Seccion>
 
       <Seccion titulo="Preguntas">
         <p>
-          Escríbenos por WhatsApp al{' '}
-          <a className="text-secondary font-semibold hover:underline" href={whatsappLink('Hola Paisabor, tengo una pregunta sobre la privacidad de la web de prueba.')} rel="noopener noreferrer" target="_blank">
+          Escríbenos a{' '}
+          <a className="text-secondary font-semibold hover:underline" href={`mailto:${EMPRESA.email}`}>{EMPRESA.email}</a> o por WhatsApp al{' '}
+          <a
+            className="text-secondary font-semibold hover:underline"
+            href={whatsappLink('Hola Paisabor, tengo una pregunta sobre privacidad.')}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
             {WHATSAPP_DISPLAY}
           </a>
           .
         </p>
       </Seccion>
-
-      <section className="rounded-xl bg-surface-container-low p-5 space-y-2">
-        <h2 className="font-headline text-base font-bold text-primary">Provisional</h2>
-        <p className="text-sm text-on-surface-variant leading-relaxed">
-          El resto de la política de privacidad (responsable del tratamiento, finalidades, base legal, plazos de conservación, encargados como el
-          proveedor de pagos o de correo, y cómo ejercer tus derechos) está pendiente y se publicará antes de abrir la tienda real.
-        </p>
-      </section>
 
       <Link href="/" className="inline-flex items-center gap-1 text-sm font-semibold text-secondary hover:underline">
         <span className="material-symbols-outlined text-base">arrow_back</span>

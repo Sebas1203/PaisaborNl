@@ -25,10 +25,6 @@ const HISTORIA = [
   'Queremos ser un lugar de encuentro entre culturas donde cada visitante se sienta como en casa. Paisabor Típico – El sabor de casa.',
 ];
 
-// Experiencia real, contada como hecho: sin logos ni lenguaje de aval institucional
-const EXPERIENCIA =
-  'Hemos dado servicio de catering al Consulado General de Colombia en Países Bajos, incluido un servicio para 150 personas el 16 de diciembre de 2026.';
-
 const ofertaDe = ({ platos, productos }: Catalogo) => [
   {
     icono: 'restaurant',
@@ -114,7 +110,6 @@ export default async function QuienesSomosPage() {
                 {parrafo}
               </p>
             ))}
-            <p className="text-sm text-on-surface-variant/80 leading-relaxed pt-2">{EXPERIENCIA}</p>
           </div>
         </section>
 

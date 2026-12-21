@@ -1,6 +1,7 @@
 // Reglas puras del catering: validación de la solicitud y formato de fechas. Las usan los
 // formularios, el servicio de reservas y la confirmación.
 
+import { CATERING_ANTICIPACION_HORAS, primeraFechaCatering } from '@/config/catering';
 import { normalizarCodigoPostal } from '@/lib/entrega';
 import { validarEmail, validarNombre, validarTelefono } from '@/services/auth';
 import type { TipoEvento } from '@/services/tipos';
@@ -34,9 +35,9 @@ export function validarSolicitudCatering(d: DatosSolicitudCatering): ErroresCate
   if (!d.tipoEvento) errores.tipoEvento = 'Elige el tipo de evento.';
   if (!Number.isInteger(d.invitados) || d.invitados < 1) errores.invitados = 'Indica el número de invitados (un número entero mayor que 0).';
   if (!d.fecha) errores.fecha = 'Elige la fecha del evento.';
-  else if (d.fecha <= hoyIso()) errores.fecha = 'La fecha del evento debe ser posterior a hoy.';
+  else if (d.fecha < primeraFechaCatering()) errores.fecha = `Reserva con al menos ${CATERING_ANTICIPACION_HORAS} horas de antelación: la primera fecha posible es el ${formatFechaEvento(primeraFechaCatering())}.`;
   if (!d.ciudad.trim()) errores.ciudad = 'Indica la ciudad del evento.';
-  // Solo formato neerlandés (1234 AB): la zona de cobertura del catering está por confirmar
+  // Solo formato neerlandés (1234 AB): el catering cubre los Países Bajos según capacidad y presupuesto
   if (!d.codigoPostal?.trim()) errores.codigoPostal = 'Indica el código postal del evento.';
   else if (!normalizarCodigoPostal(d.codigoPostal)) errores.codigoPostal = 'El código postal debe tener el formato 1234 AB.';
   const nombre = validarNombre(d.nombre);

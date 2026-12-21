@@ -14,11 +14,10 @@ import { formatFechaEvento } from '@/lib/catering';
 import { TIPO_EVENTO_LABELS } from '@/lib/format';
 import { reservasService, type Reserva } from '@/services';
 
-// TODO: confirmar con Diana qué servicios incluye el catering; hasta entonces textos neutros.
 const PASOS = [
   { icono: 'check', titulo: 'Solicitud recibida', texto: 'Hemos registrado tu solicitud con los platos y las porciones que elegiste.', estado: 'hecho' },
-  { icono: 'fact_check', titulo: 'Revisión de disponibilidad y logística', texto: `Revisamos la fecha, las cantidades y la logística y te respondemos ${textoRespuesta()}.`, estado: 'actual' },
-  { icono: 'request_quote', titulo: 'Presupuesto final y confirmación', texto: 'Te enviamos el presupuesto final con la logística incluida. Si estás de acuerdo, confirmamos la reserva.', estado: 'pendiente' },
+  { icono: 'fact_check', titulo: 'Revisión de disponibilidad', texto: `Revisamos la fecha, las cantidades y la entrega y te respondemos ${textoRespuesta()}.`, estado: 'actual' },
+  { icono: 'request_quote', titulo: 'Propuesta y anticipo', texto: 'Te enviamos el presupuesto final con la entrega incluida. La reserva se confirma con un anticipo del 50 %; el resto se paga 48 horas antes del evento.', estado: 'pendiente' },
   { icono: 'restaurant', titulo: 'Preparación y entrega', texto: 'Preparamos tu pedido con receta tradicional antioqueña para la fecha acordada.', estado: 'pendiente' },
 ] as const;
 

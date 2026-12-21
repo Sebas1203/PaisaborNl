@@ -8,7 +8,7 @@
 insert into public.sede (id_sede, slug, nombre, direccion, codigo_postal, ciudad, pais, telefono, recoger, activa, created_at)
 overriding system value
 values
-  ('1', 'sint-jorisstraat', 'Paisabor Ámsterdam', 'Sint Jorisstraat 4', NULL, 'Ámsterdam', 'Países Bajos', '+31 6 42517023', 't', 't', '2026-11-09 12:55:43.887319+00')
+  ('1', 'singel-494', 'Paisabor Típico', 'Singel 494', NULL, 'Ámsterdam', 'Países Bajos', '+31 6 48940613', 't', 't', '2026-11-09 12:55:43.887319+00')
 on conflict do nothing;
 select setval(pg_get_serial_sequence('public.sede', 'id_sede'), (select max(id_sede) from public.sede));
 

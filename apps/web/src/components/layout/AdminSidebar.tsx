@@ -16,6 +16,7 @@ const LINKS = [
   { href: '/admin/reservas', label: 'Reservas', icon: 'event_available' },
   { href: '/admin/inventario', label: 'Inventario', icon: 'shelves' },
   { href: '/admin/menus', label: 'Menús de catering', icon: 'restaurant_menu' },
+  { href: '/admin/horario', label: 'Horario', icon: 'schedule' },
 ];
 
 const linkClass = (active: boolean) =>

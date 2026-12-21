@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ItemImage } from '@/components/ItemImage';
 import { AvisoError } from '@/components/ui/Estados';
-import { CATEGORIAS_INVENTARIO, esCategoriaMenu, FOTO_MAX_MB, FOTO_TIPOS } from '@/config/inventario';
+import { CATEGORIAS_INVENTARIO, esCategoriaMenu, FOTO_MAX_MB, FOTO_TIPOS, VOLUMENES } from '@/config/inventario';
 import { IVA_INCLUIDO } from '@/lib/format';
 import { mensajeDeError, type DatosItemInventario } from '@/services';
 import { validarFoto, validarItem } from '@/services/inventario';
@@ -37,6 +37,7 @@ export function FormularioItem({
     stock: inicial?.stock !== undefined && inicial.stock !== null ? String(inicial.stock) : '',
     codigoBarras: inicial?.codigoBarras ?? '',
     descripcion: inicial?.descripcion ?? '',
+    volumen: inicial?.volumen ?? '',
     disponible: inicial?.disponible ?? true,
   });
   const [foto, setFoto] = useState<File | null>(null);
@@ -75,6 +76,7 @@ export function FormularioItem({
       stock: esMenu || form.stock.trim() === '' ? null : Number(form.stock),
       codigoBarras: esMenu ? null : form.codigoBarras.trim() || null,
       descripcion: form.descripcion,
+      volumen: form.volumen || null,
       disponible: form.disponible,
       foto,
     };
@@ -170,6 +172,22 @@ export function FormularioItem({
             </p>
           </div>
         </div>
+      </div>
+
+      <div>
+        <label className={labelAdmin} htmlFor="item-volumen">
+          Volumen
+        </label>
+        <select id="item-volumen" className={`${inputAdmin} sm:max-w-xs`} value={form.volumen} onChange={cambiar('volumen')}>
+          <option value="">Sin volumen</option>
+          {/* Un valor guardado que ya no está en la lista se sigue mostrando */}
+          {[...VOLUMENES, ...(form.volumen && !VOLUMENES.includes(form.volumen) ? [form.volumen] : [])].map((v) => (
+            <option key={v} value={v}>
+              {v}
+            </option>
+          ))}
+        </select>
+        <p className="text-[11px] text-on-surface-variant mt-1">Para bebidas y envases. Se muestra en la tienda junto a la descripción.</p>
       </div>
 
       <div>

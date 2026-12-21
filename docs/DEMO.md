@@ -79,7 +79,7 @@ dos sesiones a la vez.
 3. **Carrito**: `/carrito` → revisa cantidades, subtotal, base sin IVA e IVA 9 % incluido.
 4. **Checkout**: «Continuar» lleva a `/checkout`. **No hace falta cuenta**: sin sesión el cliente
    escribe sus datos; con sesión se rellenan con el perfil. Elige domicilio o recogida en
-   Sint Jorisstraat 4, el **día** (desde mañana) y la **franja horaria**. En domicilio pide calle,
+   Singel 494, el **día** (desde mañana) y la **franja horaria**. En domicilio pide calle,
    código postal neerlandés (`1234 AB`) y ciudad. Todo queda en el pedido y el admin lo ve en la
    lista y en el detalle.
 5. **Pago**: `/checkout/pago` muestra el aviso «Pago simulado: no se cobra nada». iDEAL y tarjeta son
@@ -92,7 +92,7 @@ dos sesiones a la vez.
 6. **Mis pedidos**: `/mis-pedidos` → abre el pedido para ver la línea de estados. Mientras esté
    pendiente se puede **cancelar** (pide confirmación).
 7. **Catering**: `/catering/reservar` → elige varios platos con sus porciones (p. ej. 10 bandeja paisa,
-   8 bowl montañero y 7 lechona para 25 invitados). El resumen calcula subtotal, base sin IVA, IVA 9 %
+   8 sobrebarriga y 7 lechona para 25 invitados). El resumen calcula subtotal, base sin IVA, IVA 9 %
    y total estimado. Pide ciudad y código postal neerlandés (`1234 AB`). Al enviar se crea la reserva
    `RES-…` en estado **pendiente de confirmación** y `/catering/reserva-pendiente` muestra los mismos
    números. La reserva aparece en `/admin/reservas`.
@@ -163,7 +163,7 @@ dos sesiones a la vez.
   ingredientes importados, dossier de menús, opciones vegetarianas/sin gluten, reparto en bicicleta,
   empaque térmico, horarios y cierre de pedidos de `/menus`, política de cancelación y facturación a
   empresas. Si Diana las confirma, se pueden volver a poner.
-- Correos de Google Workspace, segunda sede y horarios.
+- Horarios de la sede.
 - Costo de envío: única fuente en `src/config/envio.ts` (recogida = gratis; domicilio = 10 €).
   Cada pedido guarda el envío que pagó. El envío no lleva IVA: el desglose de base e IVA es solo
   de los productos y el envío se suma al total.

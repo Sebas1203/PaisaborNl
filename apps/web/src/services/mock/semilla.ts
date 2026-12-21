@@ -5,7 +5,7 @@
 import { DEMO_CLIENTE, ID_CLIENTE_DEMO } from '@/config/demo';
 import { FRANJAS } from '@/config/entrega';
 import { costeEnvio } from '@/config/envio';
-import { itemPorId, MENU, PLATOS, PRODUCTOS } from '@/data';
+import { itemPorId, PLATOS, PRODUCTOS } from '@/data';
 import { direccionTexto, type DireccionEntrega } from '@/lib/entrega';
 import { flujoDe } from '@/lib/pedidos';
 import { calcularTotales } from '@/lib/precios';
@@ -84,7 +84,7 @@ const STOCK_POR_DEFECTO = 20;
 export function semillaInventario(): ItemInventario[] {
   const stock = (id: string) => STOCK_SEMILLA[id] ?? STOCK_POR_DEFECTO;
   return [
-    ...MENU.map((plato) => ({ ...plato, categoria: plato.bajoReserva ? 'especiales' : 'platos', stock: stock(plato.id) }) as ItemInventario),
+    ...PLATOS.map((plato) => ({ ...plato, categoria: plato.seccion, stock: stock(plato.id) }) as ItemInventario),
     ...PRODUCTOS.map((producto) => ({ ...producto, stock: stock(producto.id) })),
   ];
 }
@@ -132,12 +132,12 @@ function pedidoSemilla(
 export function semillaPedidos(): Pedido[] {
   return [
     pedidoSemilla(1001, CLIENTE_DEMO, 0, 'domicilio', 'pendiente', [['bandeja-paisa', 2], ['empanada-de-carne', 4], ['hit-lulo', 1]]),
-    pedidoSemilla(1002, CLIENTE_DEMO, 2, 'recogida', 'entregado', [['bowl-montanero', 1], ['papa-rellena', 2], ['pony-malta', 1]]),
+    pedidoSemilla(1002, CLIENTE_DEMO, 2, 'recogida', 'entregado', [['sobrebarriga', 1], ['papa-rellena', 2], ['pony-malta', 1]]),
     pedidoSemilla(1003, CLIENTE_DEMO, 6, 'domicilio', 'cancelado', [['empanada-de-queso', 2], ['bunuelo', 4]]),
     pedidoSemilla(1004, CLIENTE_2, 0, 'recogida', 'confirmado', [['picada-x1-persona', 2], ['coca-cola', 2]]),
     pedidoSemilla(1005, CLIENTE_3, 0, 'domicilio', 'en_preparacion', [['porcion-de-lechona', 1], ['almojabana', 3], ['agua', 1]]),
     pedidoSemilla(1006, CLIENTE_2, 1, 'domicilio', 'listo', [['bandeja-paisa', 1], ['empanada-de-pollo', 3]]),
-    pedidoSemilla(1007, CLIENTE_3, 3, 'domicilio', 'enviado', [['bowl-montanero', 2], ['pony-malta', 2]]),
+    pedidoSemilla(1007, CLIENTE_3, 3, 'domicilio', 'enviado', [['cazuela-de-frijoles', 2], ['pony-malta', 2]]),
     // Pide más empanadas de queso de las que hay: sirve para enseñar el error de stock al confirmar
     pedidoSemilla(1008, CLIENTE_2, 0, 'recogida', 'pendiente', [['empanada-de-queso', 8], ['hit-lulo', 2]]),
   ];
@@ -146,9 +146,9 @@ export function semillaPedidos(): Pedido[] {
 // ── Catering ─────────────────────────────────────────────────────────────────
 
 // TODO: los menús de catering reales (composición y precio por persona) están por confirmar con Diana.
-// Mientras tanto hay un menú por plato típico y el precio por persona es el del plato, marcado como estimado.
+// Mientras tanto hay un menú por plato principal de la carta y el precio por persona es el del plato, marcado como estimado.
 export function semillaMenus(): MenuCatering[] {
-  return PLATOS.filter((plato) => plato.disponible).map((plato) => ({
+  return PLATOS.filter((plato) => plato.disponible && plato.seccion === 'platos-principales').map((plato) => ({
     id: `menu-${plato.id}`,
     nombre: `Menú ${plato.nombre}`,
     descripcion: plato.descripcion ?? '',
@@ -193,7 +193,7 @@ function reservaSemilla(
 
 export function semillaReservas(): Reserva[] {
   return [
-    reservaSemilla(1, 10, 25, 'corporativo', CLIENTE_2, 'pendiente', [['bandeja-paisa', 15], ['bowl-montanero', 10]]),
+    reservaSemilla(1, 10, 25, 'corporativo', CLIENTE_2, 'pendiente', [['bandeja-paisa', 15], ['arroz-paisa', 10]]),
     reservaSemilla(2, 20, 40, 'boda', CLIENTE_3, 'confirmada', [['porcion-de-lechona', 25], ['picada-x1-persona', 15]]),
     reservaSemilla(3, -15, 15, 'cumpleanos', CLIENTE_DEMO, 'realizada', [['bandeja-paisa', 15]]),
   ];

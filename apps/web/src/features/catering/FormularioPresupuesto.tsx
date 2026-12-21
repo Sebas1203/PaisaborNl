@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { CateringMenuPicker } from '@/components/catering/CateringMenuPicker';
 import { AvisoPorciones, ErrorCampo } from '@/components/catering/ResumenCatering';
 import { AvisoError } from '@/components/ui/Estados';
-import { CATERING_MAX_PORCIONES, TIPOS_EVENTO } from '@/config/catering';
-import { hoyIso, type CampoCatering } from '@/lib/catering';
+import { CATERING_MAX_PORCIONES, primeraFechaCatering, TIPOS_EVENTO } from '@/config/catering';
+import type { CampoCatering } from '@/lib/catering';
 import { formatEUR, IVA_INCLUIDO } from '@/lib/format';
 import { useCatering } from '@/providers/CateringProvider';
 import type { TipoEvento } from '@/services';
@@ -66,7 +66,7 @@ export function FormularioPresupuesto() {
           <label className={labelClass} htmlFor="event-date">
             Fecha del evento *
           </label>
-          <input className={inputClass} id="event-date" type="date" min={hoyIso()} value={borrador.fecha} onChange={(e) => actualizar({ fecha: e.target.value })} {...invalido('fecha')} />
+          <input className={inputClass} id="event-date" type="date" min={primeraFechaCatering()} value={borrador.fecha} onChange={(e) => actualizar({ fecha: e.target.value })} {...invalido('fecha')} />
           <ErrorCampo id="fecha-error" mensaje={errores.fecha} />
         </div>
         <div>

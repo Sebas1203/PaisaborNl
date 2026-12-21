@@ -21,16 +21,16 @@ select pg_temp.usuario('00000000-0000-0000-0000-0000000000c1', 'cliente.uno@exam
 select pg_temp.usuario('00000000-0000-0000-0000-0000000000c2', 'cliente.dos@example.com');
 select pg_temp.como('00000000-0000-0000-0000-0000000000c1');
 
--- ── Crear pedido a domicilio: 2 bandejas paisas (25) + 3 Coca-Cola (2,50) ──────
+-- ── Crear pedido a domicilio: 2 bandejas paisas (27) + 3 Coca-Cola (2,50) ──────
 create temp table p1 as select * from public.crear_pedido(
   '[{"tipo": "menu", "slug": "bandeja-paisa", "cantidad": 2}, {"tipo": "producto", "slug": "coca-cola", "cantidad": 3}]',
   'domicilio', null, null, null, null, 'Calle de prueba 1', '1012 AB', 'Ámsterdam');
 
 select matches((select codigo from p1), '^PB-[0-9]{4}-0001$', 'el primer pedido del año tiene código PB-AAAA-0001');
-select is((select subtotal from p1), 57.50, 'subtotal = 2 × 25 + 3 × 2,50 = 57,50');
-select is((select base from p1), 52.75, 'base sin IVA = 57,50 / 1,09 redondeado = 52,75');
-select is((select iva from p1), 4.75, 'IVA incluido = 57,50 − 52,75 = 4,75');
-select is((select total from p1), 67.50, 'total a domicilio = subtotal + envío de 10 (sin IVA en el envío)');
+select is((select subtotal from p1), 61.50, 'subtotal = 2 × 27 + 3 × 2,50 = 61,50');
+select is((select base from p1), 56.42, 'base sin IVA = 61,50 / 1,09 redondeado = 56,42');
+select is((select iva from p1), 5.08, 'IVA incluido = 61,50 − 56,42 = 5,08');
+select is((select total from p1), 71.50, 'total a domicilio = subtotal + envío de 10 (sin IVA en el envío)');
 select is((select costo_envio from public.domicilio where id_pedido = (select id_pedido from p1)), 10.00,
   'el domicilio guarda el costo de envío del momento');
 select is((select count(*)::int from public.detalle_pedido where id_pedido = (select id_pedido from p1)), 2,
@@ -40,7 +40,7 @@ select is((select id_estado_nuevo::int from public.pedido_historial where id_ped
 
 -- ── Recoger en el local ─────────────────────────────────────────────────────
 create temp table p2 as select * from public.crear_pedido('[{"tipo": "menu", "slug": "bandeja-paisa", "cantidad": 1}]', 'recoger');
-select is((select total from p2), 25.00, 'recoger no suma envío');
+select is((select total from p2), 27.00, 'recoger no suma envío');
 select ok((select id_sede = 1 from p2) and not exists (select 1 from public.domicilio where id_pedido = (select id_pedido from p2)),
   'recoger usa la sede activa y no crea domicilio');
 
@@ -103,8 +103,10 @@ create temp table r1 as select * from public.crear_pedido_catering(
   'Ámsterdam', 'Ana Ejemplo', 'Ana.Ejemplo@Example.com');
 select matches((select codigo from r1), '^RES-[0-9]{4}-0001$', 'la reserva tiene código RES-AAAA-0001');
 select ok((select id_info_usuario is null and tipo_pedido = 'catering' from r1), 'la reserva se crea sin cuenta (invitado)');
-select ok((select total = subtotal and subtotal = 250.00 from r1), 'la reserva no suma envío: total = subtotal = 250');
+select ok((select total = subtotal and subtotal = 270.00 from r1), 'la reserva no suma envío: total = subtotal = 10 × 27 = 270');
 select is((select email_contacto from r1), 'ana.ejemplo@example.com', 'el correo de la reserva se guarda en minúsculas');
+-- La carta del 17/12/2026 no tiene precios estimados: se marca uno para probar la regla
+update public.menu set precio_estimado = true where slug = 'sancocho-de-res-pecho';
 select ok((select hay_precio_estimado from public.crear_pedido_catering(
   '[{"tipo": "menu", "slug": "sancocho-de-res-pecho", "cantidad": 5}]', 'cumpleanos', 5, now() + interval '5 days',
   'Ámsterdam', 'Ana Ejemplo', 'ana@example.com')), 'un plato con precio estimado marca la reserva como estimada');

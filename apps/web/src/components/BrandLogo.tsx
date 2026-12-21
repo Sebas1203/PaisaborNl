@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { EMPRESA } from '@/config/empresa';
 
 // Logo de Paisabor (public/images/logo). Con withText añade el nombre en Epilogue al lado.
 const LOGO_SRC = '/images/logo/paisabor-logo-192.png';
@@ -35,7 +36,7 @@ export function BrandLogo({
         className="object-contain shrink-0"
       />
       {withText && (
-        <span className={`font-headline font-bold tracking-tighter ${text} ${textClassName}`}>Paisabor</span>
+        <span className={`font-headline font-bold tracking-tighter ${text} ${textClassName}`}>{EMPRESA.marcaCorta}</span>
       )}
     </span>
   );

@@ -4,10 +4,10 @@
 
 import { CateringMenuPicker } from '@/components/catering/CateringMenuPicker';
 import { ErrorCampo, ResumenCatering } from '@/components/catering/ResumenCatering';
-import { CATERING_MAX_PORCIONES, textoAnticipacion, TIPOS_EVENTO } from '@/config/catering';
+import { CATERING_MAX_PORCIONES, primeraFechaCatering, textoAnticipacion, TIPOS_EVENTO } from '@/config/catering';
 import { EMAIL_CONTACTO, whatsappLink } from '@/config/contact';
 import { useEnviarSolicitud } from '@/features/catering/useEnviarSolicitud';
-import { hoyIso, type CampoCatering } from '@/lib/catering';
+import type { CampoCatering } from '@/lib/catering';
 import { useCatering } from '@/providers/CateringProvider';
 import type { TipoEvento } from '@/services';
 
@@ -36,9 +36,7 @@ function Paso({ numero, titulo, extra, children }: { numero: number; titulo: str
 export default function CateringReservarPage() {
   const { borrador, actualizar } = useCatering();
   const { errores, error, enviando, enviar } = useEnviarSolicitud();
-  const manana = new Date(`${hoyIso()}T12:00:00`);
-  manana.setDate(manana.getDate() + 1);
-  const minFecha = manana.toISOString().slice(0, 10);
+  const minFecha = primeraFechaCatering();
 
   const invalido = (campo: CampoCatering) => ({
     'aria-invalid': Boolean(errores[campo]),

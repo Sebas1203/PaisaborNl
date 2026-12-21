@@ -5,3 +5,4 @@ export { mockPedidosService as pedidosService } from '../pedidos';
 export { mockInventarioService as inventarioService } from '../inventario';
 export { mockReservasService as reservasService } from '../reservas';
 export { mockMenusService as menusService } from '../menus';
+export { mockHorarioService as horarioService } from '../horario';

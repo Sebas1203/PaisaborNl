@@ -4,9 +4,10 @@
 
 import { useState } from 'react';
 import { ItemImage } from '@/components/ItemImage';
+import { SEDE_PRINCIPAL } from '@/config/sedes';
 import { CATEGORIAS_PRODUCTO, type CategoriaProductoId, type Producto } from '@/data';
 import { AddToCartButton } from '@/features/cart/AddToCartButton';
-import { formatEUR, IVA_INCLUIDO } from '@/lib/format';
+import { formatEUR, IVA_INCLUIDO, textoDescripcion } from '@/lib/format';
 import { useCatalogo } from '@/providers/CatalogoProvider';
 
 const pillClass = (active: boolean) =>
@@ -41,7 +42,7 @@ export default function ProductosPage() {
               Precios en euros · {IVA_INCLUIDO}
             </p>
             <p className="mt-2 font-body text-sm text-on-surface-variant">
-              Recogida gratis en Sint Jorisstraat 4 · Entrega a domicilio en Ámsterdam: 10 € · Pide con al menos un día de antelación.
+              Recogida gratis en {SEDE_PRINCIPAL.direccion} · Entrega a domicilio en Ámsterdam: 10 € · Pide con al menos un día de antelación.
             </p>
           </div>
         </section>
@@ -105,8 +106,8 @@ function ProductoCard({ producto }: { producto: Producto }) {
             {producto.precioEstimado && <span className="block text-xs font-normal">Precio estimado</span>}
           </span>
         </div>
-        {producto.descripcion && (
-          <p className="font-body text-sm text-on-surface-variant mb-6 flex-grow">{producto.descripcion}</p>
+        {textoDescripcion(producto) && (
+          <p className="font-body text-sm text-on-surface-variant mb-6 flex-grow">{textoDescripcion(producto)}</p>
         )}
         <AddToCartButton
           itemId={producto.id}

@@ -10,12 +10,14 @@ import { ResumenCarrito } from '@/components/order/ResumenPedido';
 import { AvisoError } from '@/components/ui/Estados';
 import { CIUDAD_POR_DEFECTO, FRANJAS } from '@/config/entrega';
 import { textoEnvio } from '@/config/envio';
+import { resumenHorario } from '@/config/horario';
 import { SEDE_PRINCIPAL } from '@/config/sedes';
 import { guardarDatosCheckout, guardarEntregaElegida, leerDatosCheckout, leerEntregaElegida } from '@/features/cart/datosCheckout';
 import { useCart } from '@/features/cart/CartProvider';
 import { normalizarCodigoPostal, rangoFechasEntrega, validarEntrega } from '@/lib/entrega';
 import { loginCon } from '@/lib/navegacion';
 import { useAuth } from '@/providers/AuthProvider';
+import { useCatalogo } from '@/providers/CatalogoProvider';
 import { validarEmail, validarNombre, validarTelefono } from '@/services/auth';
 import type { DeliveryMethod } from '@/types';
 
@@ -23,6 +25,7 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { user, loading } = useAuth();
   const { lineas } = useCart();
+  const { horario } = useCatalogo();
   const [entrega, setEntregaState] = useState<DeliveryMethod>('domicilio');
   const [form, setForm] = useState({
     calle: '',
@@ -350,9 +353,11 @@ export default function CheckoutPage() {
                       <span className="font-bold text-primary uppercase font-label text-[10px] tracking-wider block">
                         Horarios de Retiro:
                       </span>
-                      <p className="text-on-surface-variant">
-                        Por confirmar
-                      </p>
+                      {resumenHorario(horario).map((linea) => (
+                        <p key={linea} className="text-on-surface-variant">
+                          {linea}
+                        </p>
+                      ))}
                     </div>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

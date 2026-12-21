@@ -1,26 +1,25 @@
 // Basado en docs/diseno-stitch/pantallas/cat_logo_de_productos_tienda_online, con el catálogo real
-// (src/data): menú (platos y especiales) y productos, con filtros, búsqueda y orden.
+// (src/data): carta (por secciones) y productos, con filtros, búsqueda y orden.
 'use client';
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { ItemImage } from '@/components/ItemImage';
-import { CATEGORIAS_PRODUCTO, type Catalogo, type ItemCatalogo, type Plato } from '@/data';
+import { CATEGORIAS_PRODUCTO, platosDeSeccion, SECCIONES_MENU, type Catalogo, type CategoriaProductoId, type ItemCatalogo, type SeccionMenuId } from '@/data';
 import { useCart } from '@/features/cart/CartProvider';
-import { formatDias, formatEUR, IVA_INCLUIDO } from '@/lib/format';
+import { formatEUR, IVA_INCLUIDO, textoDescripcion } from '@/lib/format';
+import { direccionCorta } from '@/config/sedes';
 import { useCatalogo } from '@/providers/CatalogoProvider';
 
-type Filtro = 'platos' | 'especiales' | (typeof CATEGORIAS_PRODUCTO)[number]['id'];
+type Filtro = SeccionMenuId | CategoriaProductoId;
 type Sort = 'relevancia' | 'precio-asc' | 'precio-desc';
 
 const filtrosDe = (c: Catalogo): { id: Filtro; nombre: string; items: ItemCatalogo[] }[] => [
-  { id: 'platos', nombre: 'Platos típicos', items: c.platos },
-  { id: 'especiales', nombre: 'Especiales de fin de semana', items: c.especiales },
+  ...SECCIONES_MENU.map((s) => ({ id: s.id, nombre: s.nombre, items: platosDeSeccion(c.platos, s.id) })),
   ...CATEGORIAS_PRODUCTO.map((cat) => ({ id: cat.id, nombre: cat.nombre, items: c.productos.filter((p) => p.categoria === cat.id) })),
 ];
 
 const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const esEspecial = (item: ItemCatalogo): item is Plato => Boolean((item as Plato).bajoReserva);
 // En los productos el enlace lleva a su categoría; en el menú, a los platos típicos
 const enlaceItem = (item: ItemCatalogo) => (item.tipo === 'producto' ? '/catalogo/productos' : '/catalogo/platos-tipicos');
 
@@ -39,8 +38,8 @@ export default function CatalogoPage() {
   const [query, setQuery] = useState('');
   const [filtro, setFiltro] = useState<Filtro | null>(null);
   const [sort, setSort] = useState<Sort>('relevancia');
-  const { platos, especiales, productos } = useCatalogo();
-  const filtros = useMemo(() => filtrosDe({ platos, especiales, productos }), [platos, especiales, productos]);
+  const { platos, productos } = useCatalogo();
+  const filtros = useMemo(() => filtrosDe({ platos, productos }), [platos, productos]);
 
   const items = useMemo(() => {
     const q = normalize(query.trim());
@@ -59,7 +58,7 @@ export default function CatalogoPage() {
         <header className="mb-12 text-center md:text-left mt-8">
           <h1 className="font-display text-5xl md:text-6xl font-bold tracking-tight text-primary mb-4">La despensa colombiana de Ámsterdam</h1>
           <p className="font-body text-lg text-on-surface-variant max-w-2xl">
-            Comida colombiana en Ámsterdam: platos típicos, especiales de fin de semana, fritos, empanadas y bebidas. Pide online para recoger en Sint Jorisstraat 4 o recibir en casa.
+            Comida colombiana en Ámsterdam: la carta de Paisabor, fritos, empanadas y bebidas. Pide online para recoger en {direccionCorta()} o recibir en casa.
           </p>
           <p className="mt-2 font-label text-xs uppercase tracking-[0.1em] text-on-surface-variant">
             Precios en euros · {IVA_INCLUIDO}
@@ -143,28 +142,7 @@ function Precio({ item, className }: { item: ItemCatalogo; className: string }) 
   );
 }
 
-function EtiquetaEspecial({ item }: { item: Plato }) {
-  return (
-    <div className="mb-3 flex flex-wrap gap-2 text-xs">
-      <span className="bg-tertiary-fixed text-on-tertiary-fixed font-bold px-3 py-1 rounded-full">
-        Solo fines de semana · bajo reserva
-      </span>
-      <span className="bg-surface-container text-on-surface-variant px-3 py-1 rounded-full">{formatDias(item.dias)}</span>
-    </div>
-  );
-}
-
 function Accion({ item, onAdd, large }: { item: ItemCatalogo; onAdd: () => void; large?: boolean }) {
-  if (esEspecial(item)) {
-    return (
-      <Link
-        className="bg-primary text-on-primary rounded-lg px-4 py-2 text-sm font-medium hover:bg-primary-container transition-colors"
-        href="/menus"
-      >
-        Reservar
-      </Link>
-    );
-  }
   return (
     <button
       aria-label={`Añadir ${item.nombre} al carrito`}
@@ -188,11 +166,10 @@ function FeaturedCard({ item, onAdd }: { item: ItemCatalogo; onAdd: () => void }
         />
       </div>
       <div className="sm:w-1/2 p-6 flex flex-col justify-center bg-surface">
-        {esEspecial(item) && <EtiquetaEspecial item={item} />}
         <h2 className="font-display text-2xl font-bold text-primary mb-2">
           <Link href={enlaceItem(item)}>{item.nombre}</Link>
         </h2>
-        {item.descripcion && <p className="font-body text-on-surface-variant text-sm mb-4 line-clamp-3">{item.descripcion}</p>}
+        {textoDescripcion(item) && <p className="font-body text-on-surface-variant text-sm mb-4 line-clamp-3">{textoDescripcion(item)}</p>}
         <div className="flex items-end justify-between mt-auto pt-4">
           <Precio item={item} className="font-body text-xl font-semibold text-primary" />
           <Accion item={item} onAdd={onAdd} large />
@@ -213,12 +190,11 @@ function ItemCard({ item, onAdd }: { item: ItemCatalogo; onAdd: () => void }) {
         />
       </div>
       <div className="p-5 flex flex-col flex-grow bg-surface">
-        {esEspecial(item) && <EtiquetaEspecial item={item} />}
         <h3 className="font-display text-xl font-bold text-primary mb-1">
           <Link href={enlaceItem(item)}>{item.nombre}</Link>
         </h3>
-        {item.descripcion && (
-          <p className="font-body text-on-surface-variant text-sm mb-4 line-clamp-2">{item.descripcion}</p>
+        {textoDescripcion(item) && (
+          <p className="font-body text-on-surface-variant text-sm mb-4 line-clamp-2">{textoDescripcion(item)}</p>
         )}
         <div className="flex items-center justify-between mt-auto pt-4">
           <Precio item={item} className="font-body text-lg font-semibold text-primary" />

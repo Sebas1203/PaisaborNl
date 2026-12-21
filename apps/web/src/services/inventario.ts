@@ -26,6 +26,8 @@ const CATEGORIAS: CategoriaInventario[] = [...CATEGORIAS_MENU, 'fritos', 'empana
 
 /** Misma regla que la base (producto_codigo_barras_formato): lo que teclea una pistola lectora */
 export const CODIGO_BARRAS = /^[0-9A-Za-z-]{4,64}$/;
+/** Misma regla que la base (producto_volumen_check y menu_volumen_check): "330 ml", "1,5 L" */
+const VOLUMEN = /^[0-9]+(,[0-9]+)? (ml|L)$/;
 
 /** Validación compartida con los formularios. parcial: solo valida los campos presentes */
 export function validarItem(datos: Partial<DatosItemInventario>, parcial = false): string | null {
@@ -40,6 +42,7 @@ export function validarItem(datos: Partial<DatosItemInventario>, parcial = false
     return 'El stock debe ser un número entero igual o mayor que 0 (o vacío si no llevas el stock).';
   if (datos.codigoBarras && !CODIGO_BARRAS.test(datos.codigoBarras.trim()))
     return 'El código de barras solo puede tener números, letras o guiones (de 4 a 64).';
+  if (datos.volumen && !VOLUMEN.test(datos.volumen)) return 'Elige un volumen de la lista.';
   return datos.foto ? validarFoto(datos.foto) : null;
 }
 
@@ -66,7 +69,6 @@ export function slug(texto: string): string {
 function aplicarCategoria(item: ItemInventario, categoria: CategoriaInventario) {
   item.categoria = categoria;
   item.tipo = CATEGORIAS_MENU.includes(categoria) ? 'menu' : 'producto';
-  item.bajoReserva = categoria === 'especiales' || undefined;
 }
 
 function buscar(lista: ItemInventario[], id: string): ItemInventario {
@@ -127,6 +129,7 @@ export const mockInventarioService: InventarioService = {
       disponible: datos.disponible,
       stock: CATEGORIAS_MENU.includes(datos.categoria) ? null : datos.stock,
       descripcion: datos.descripcion?.trim() || undefined,
+      volumen: datos.volumen || undefined,
       codigoBarras: CATEGORIAS_MENU.includes(datos.categoria) ? undefined : datos.codigoBarras?.trim() || undefined,
     } as ItemInventario;
     if (item.codigoBarras && lista.some((i) => i.codigoBarras === item.codigoBarras)) throw new ServiceError('Ese código de barras ya es de otro producto.');
@@ -150,6 +153,7 @@ export const mockInventarioService: InventarioService = {
     }
     if (cambios.stock !== undefined && item.tipo === 'producto') item.stock = cambios.stock;
     if (cambios.descripcion !== undefined) item.descripcion = cambios.descripcion.trim() || undefined;
+    if (cambios.volumen !== undefined) item.volumen = cambios.volumen || undefined;
     if (cambios.disponible !== undefined) item.disponible = cambios.disponible;
     if (cambios.categoria !== undefined) aplicarCategoria(item, cambios.categoria);
     if (cambios.foto) item.imagen = fotoLocal(cambios.foto);

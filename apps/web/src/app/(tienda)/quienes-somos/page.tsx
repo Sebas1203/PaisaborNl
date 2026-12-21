@@ -1,41 +1,41 @@
 // Primera versión de "Quiénes somos". No hay pantalla en el diseño de Stitch: usa el mismo estilo
-// que /catering. Solo muestra datos confirmados (catálogo, sede y contacto); el resto va como TODO.
+// que /catering. Historia y datos confirmados por Diana (20/12/2026), catálogo, sede y contacto.
 import Link from 'next/link';
 import { BrandLogo } from '@/components/BrandLogo';
 import { ItemImage } from '@/components/ItemImage';
 import { whatsappLink, WHATSAPP_DISPLAY } from '@/config/contact';
 import { textoEnvio } from '@/config/envio';
+import { resumenHorario } from '@/config/horario';
 import { SEDES } from '@/config/sedes';
 import { CATEGORIAS_PRODUCTO, type Catalogo } from '@/data';
 import { IVA_INCLUIDO } from '@/lib/format';
 import { obtenerCatalogo } from '@/services/supabase/catalogo';
+import { obtenerHorario } from '@/services/supabase/horarioPublico';
 
 export const metadata = {
   title: 'Quiénes somos — Paisabor',
   description: 'Paisabor: comida colombiana con receta tradicional antioqueña en Ámsterdam.',
 };
 
-// TODO: historia real de Paisabor (cómo y cuándo empezó, quién cocina) a confirmar con Diana.
-// Mientras tanto el texto solo describe lo que ya ofrece el negocio, sin fechas ni nombres.
+// Historia de Paisabor (texto de Diana, 20/12/2026)
 const HISTORIA = [
-  'Paisabor nace para compartir en Ámsterdam la cocina de casa de Antioquia: los platos que se comen en familia, preparados con receta tradicional antioqueña.',
-  'Cocinamos para quienes extrañan el sabor de Colombia y para quienes quieren descubrirlo: platos típicos, especiales de fin de semana, empanadas, fritos y bebidas, y catering para eventos.',
+  'Paisabor nace del amor por Colombia, de nuestras raíces antioqueñas y del deseo de compartir la auténtica gastronomía de nuestra tierra con quienes se encuentran lejos de casa y con quienes quieren descubrir nuestra cultura.',
+  'Comenzamos llevando los sabores colombianos a los mercados de Países Bajos a través de nuestro foodtruck. Con esfuerzo, dedicación y el cariño de nuestros clientes, fuimos creciendo hasta desarrollar nuestro concepto gastronómico en Ámsterdam.',
+  'En Paisabor creemos que la comida es memoria, familia, tradición e identidad. Nuestras preparaciones buscan transmitir la esencia de la cocina colombiana, con sazón casera y la calidez de nuestra gente. Ofrecemos restaurante, productos típicos y catering para celebraciones familiares, empresariales, culturales e institucionales.',
+  'Queremos ser un lugar de encuentro entre culturas donde cada visitante se sienta como en casa. Paisabor Típico – El sabor de casa.',
 ];
 
-const ofertaDe = ({ platos, especiales, productos }: Catalogo) => [
+// Experiencia real, contada como hecho: sin logos ni lenguaje de aval institucional
+const EXPERIENCIA =
+  'Hemos dado servicio de catering al Consulado General de Colombia en Países Bajos, incluido un servicio para 150 personas el 16 de diciembre de 2026.';
+
+const ofertaDe = ({ platos, productos }: Catalogo) => [
   {
     icono: 'restaurant',
-    titulo: 'Platos típicos',
-    texto: `${platos.length} platos de nuestro menú, de la bandeja paisa al bowl montañero.`,
+    titulo: 'Nuestra carta',
+    texto: `${platos.length} referencias en la carta: platos principales, desayunos y antojitos, parrilla, postres y bebidas.`,
     href: '/catalogo/platos-tipicos',
-    enlace: 'Ver el menú',
-  },
-  {
-    icono: 'event',
-    titulo: 'Especiales de fin de semana',
-    texto: `${especiales.length} preparaciones que hacemos solo sábados o domingos, bajo reserva.`,
-    href: '/menus',
-    enlace: 'Ver especiales',
+    enlace: 'Ver la carta',
   },
   {
     icono: 'storefront',
@@ -61,7 +61,7 @@ const COMPROMISOS = [
 ];
 
 export default async function QuienesSomosPage() {
-  const catalogo = await obtenerCatalogo();
+  const [catalogo, horario] = await Promise.all([obtenerCatalogo(), obtenerHorario()]);
   const platoPortada = catalogo.platos[0];
   const oferta = ofertaDe(catalogo);
   return (
@@ -114,6 +114,7 @@ export default async function QuienesSomosPage() {
                 {parrafo}
               </p>
             ))}
+            <p className="text-sm text-on-surface-variant/80 leading-relaxed pt-2">{EXPERIENCIA}</p>
           </div>
         </section>
 
@@ -123,7 +124,7 @@ export default async function QuienesSomosPage() {
               <span className="text-xs font-label uppercase tracking-widest text-secondary font-bold">Qué preparamos</span>
               <h2 className="font-headline font-bold text-3xl sm:text-4xl text-primary tracking-tight">Lo que encuentras en Paisabor</h2>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {oferta.map((o) => (
                 <Link key={o.titulo} href={o.href} className="group bg-surface-container-lowest p-7 rounded-xl shadow-xs hover:shadow-lg transition-all flex flex-col gap-4">
                   <div className="w-12 h-12 rounded-lg bg-primary text-on-primary flex items-center justify-center">
@@ -165,7 +166,7 @@ export default async function QuienesSomosPage() {
             <div className="space-y-4">
               <span className="text-xs font-label uppercase tracking-widest text-secondary font-bold">Dónde estamos</span>
               <h2 className="font-headline font-bold text-3xl sm:text-4xl text-primary tracking-tight">Ven a vernos</h2>
-              <p className="text-on-surface-variant leading-relaxed">Puedes recoger tus pedidos en nuestra sede. Muy pronto abriremos una segunda sede.</p>
+              <p className="text-on-surface-variant leading-relaxed">Puedes recoger tus pedidos en nuestro restaurante.</p>
             </div>
             <div className="space-y-4">
               {SEDES.map((sede) => (
@@ -176,19 +177,15 @@ export default async function QuienesSomosPage() {
                     <p className="text-sm text-on-surface-variant">
                       {sede.direccion}, {sede.ciudad} · {sede.pais}
                     </p>
-                    {/* TODO: horarios de la sede */}
-                    <p className="text-sm text-on-surface-variant">Horarios por confirmar</p>
+                    <ul className="text-sm text-on-surface-variant">
+                      {resumenHorario(horario).map((linea) => (
+                        <li key={linea}>{linea}</li>
+                      ))}
+                    </ul>
                     {sede.recoger && <p className="text-xs font-semibold text-secondary">Punto de recogida de pedidos</p>}
                   </div>
                 </div>
               ))}
-              {/* TODO: dirección de la segunda sede cuando abra */}
-              <div className="p-6 rounded-xl border-2 border-dashed border-outline-variant/40 flex items-center gap-4 text-on-surface-variant">
-                <span className="material-symbols-outlined text-3xl">add_location_alt</span>
-                <p className="text-sm">
-                  <strong className="text-primary">Segunda sede:</strong> abre pronto.
-                </p>
-              </div>
             </div>
           </div>
         </section>

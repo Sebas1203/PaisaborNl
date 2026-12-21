@@ -1,9 +1,8 @@
-// Inventario real con Supabase: tablas producto (fritos, empanadas, bebidas) y menu (platos y
-// especiales). Las políticas RLS dejan escribir solo a las administradoras (es_admin()); las fotos
+// Inventario real con Supabase: tablas producto (fritos, empanadas, bebidas) y menu (platos de la
+// carta, por secciones). Las políticas RLS dejan escribir solo a las administradoras (es_admin()); las fotos
 // van al bucket "catalogo" de Storage y su URL pública se guarda en la columna imagen.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { esCategoriaMenu } from '@/config/inventario';
-import type { DiaEspecial } from '@/data';
 import { supabaseNavegador } from '@/lib/supabase/navegador';
 import { ServiceError } from '../errores';
 import { slug as crearSlug, validarItem, type InventarioService } from '../inventario';
@@ -11,8 +10,8 @@ import type { CategoriaInventario, DatosItemInventario, ItemInventario } from '.
 
 const BUCKET = 'catalogo';
 const COLUMNAS_PRODUCTO =
-  'id_producto, slug, nombre, descripcion, precio, precio_estimado, btw, stock, estado, imagen, codigo_barras, categoria_producto(codigo)';
-const COLUMNAS_MENU = 'id_menu, slug, nombre, descripcion, precio, precio_estimado, btw, estado, bajo_reserva, dias, imagen';
+  'id_producto, slug, nombre, descripcion, volumen, precio, precio_estimado, btw, stock, estado, imagen, codigo_barras, categoria_producto(codigo)';
+const COLUMNAS_MENU = 'id_menu, slug, nombre, descripcion, volumen, precio, precio_estimado, btw, estado, categoria_menu, imagen';
 
 type Estado = 'activo' | 'inactivo' | 'agotado';
 
@@ -21,6 +20,7 @@ interface FilaProducto {
   slug: string;
   nombre: string;
   descripcion: string | null;
+  volumen: string | null;
   precio: number;
   precio_estimado: boolean;
   btw: number;
@@ -36,12 +36,12 @@ interface FilaMenu {
   slug: string;
   nombre: string;
   descripcion: string | null;
+  volumen: string | null;
   precio: number;
   precio_estimado: boolean;
   btw: number;
   estado: Estado;
-  bajo_reserva: boolean;
-  dias: DiaEspecial[];
+  categoria_menu: string;
   imagen: string | null;
 }
 
@@ -60,6 +60,7 @@ function comun(f: FilaProducto | FilaMenu, carpeta: 'productos' | 'menu') {
     // Sin foto subida, la de siempre de public/images (los productos de la semilla la tienen)
     imagen: f.imagen ?? `/images/${carpeta}/${f.slug}.jpg`,
     descripcion: f.descripcion ?? undefined,
+    volumen: f.volumen ?? undefined,
   };
 }
 
@@ -74,9 +75,7 @@ const desdeProducto = (f: FilaProducto): ItemInventario => ({
 const desdeMenu = (f: FilaMenu): ItemInventario => ({
   ...comun(f, 'menu'),
   tipo: 'menu',
-  categoria: f.bajo_reserva ? 'especiales' : 'platos',
-  bajoReserva: f.bajo_reserva || undefined,
-  dias: f.dias.length ? f.dias : undefined,
+  categoria: f.categoria_menu as CategoriaInventario,
   stock: null,
 });
 
@@ -167,6 +166,7 @@ export const supabaseInventarioService: InventarioService = {
       slug,
       nombre: datos.nombre.trim(),
       descripcion: datos.descripcion?.trim() || null,
+      volumen: datos.volumen || null,
       precio: datos.precio,
       estado: estadoSegun(datos.disponible),
       imagen: foto?.url ?? null,
@@ -176,7 +176,7 @@ export const supabaseInventarioService: InventarioService = {
     if (esMenu) {
       const { data, error } = await supabase
         .from('menu')
-        .insert({ ...comunes, bajo_reserva: datos.categoria === 'especiales' })
+        .insert({ ...comunes, categoria_menu: datos.categoria })
         .select(COLUMNAS_MENU)
         .single<FilaMenu>();
       if (error) {
@@ -215,6 +215,7 @@ export const supabaseInventarioService: InventarioService = {
     const datos: Record<string, unknown> = {};
     if (cambios.nombre !== undefined) datos.nombre = cambios.nombre.trim();
     if (cambios.descripcion !== undefined) datos.descripcion = cambios.descripcion.trim() || null;
+    if (cambios.volumen !== undefined) datos.volumen = cambios.volumen || null;
     if (cambios.precio !== undefined && cambios.precio !== Number(actual.fila.precio)) {
       datos.precio = cambios.precio;
       datos.precio_estimado = false; // un precio escrito por la administradora ya es el real
@@ -224,7 +225,7 @@ export const supabaseInventarioService: InventarioService = {
       datos.estado = estadoSegun(cambios.disponible);
 
     if (actual.tipo === 'menu') {
-      if (cambios.categoria !== undefined) datos.bajo_reserva = cambios.categoria === 'especiales';
+      if (cambios.categoria !== undefined && cambios.categoria !== actual.fila.categoria_menu) datos.categoria_menu = cambios.categoria;
     } else {
       if (cambios.stock !== undefined && cambios.stock !== (actual.fila.stock === null ? null : Number(actual.fila.stock))) datos.stock = cambios.stock;
       if (cambios.codigoBarras !== undefined) {

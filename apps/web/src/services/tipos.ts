@@ -1,7 +1,7 @@
 // Tipos de dominio de la capa de servicios. Son los que usarán también las implementaciones
 // de Supabase, así que no dependen de localStorage ni de ningún detalle del mock.
 
-import type { CategoriaProductoId, DiaEspecial, ItemCatalogo } from '@/data';
+import type { CategoriaProductoId, ItemCatalogo, SeccionMenuId } from '@/data';
 import type { DireccionEntrega } from '@/lib/entrega';
 import type { DeliveryMethod, LineaPedido, OrderStatus } from '@/types';
 
@@ -119,15 +119,14 @@ export interface FiltroPedidos {
 
 // ── Inventario ───────────────────────────────────────────────────────────────
 
-export type CategoriaInventario = 'platos' | 'especiales' | CategoriaProductoId;
+/** Secciones de la carta (tabla menu) o categorías de producto (tabla producto) */
+export type CategoriaInventario = SeccionMenuId | CategoriaProductoId;
 
 /** Ítem del catálogo con su stock, tal como lo gestiona el admin */
 export interface ItemInventario extends ItemCatalogo {
   categoria: CategoriaInventario;
   /** Unidades disponibles (entero ≥ 0). null = sin control de stock (los platos no llevan stock) */
   stock: number | null;
-  bajoReserva?: boolean;
-  dias?: DiaEspecial[];
   /** Código de barras del envase (solo productos envasados) */
   codigoBarras?: string;
 }
@@ -145,13 +144,15 @@ export interface DatosItemInventario {
   foto?: File | null;
   /** Código de barras del envase; vacío = sin código. Los platos no llevan */
   codigoBarras?: string | null;
+  /** Volumen elegido en la lista del panel; vacío o null = sin volumen */
+  volumen?: string | null;
 }
 
 // ── Catering ─────────────────────────────────────────────────────────────────
 
 export type ReservationStatus = 'pendiente' | 'confirmada' | 'cancelada' | 'realizada';
 
-export type TipoEvento = 'corporativo' | 'cumpleanos' | 'boda' | 'privado' | 'comunitario' | 'quinceanera' | 'baby-shower' | 'otro';
+export type TipoEvento = 'cumpleanos' | 'familiar' | 'boda' | 'corporativo' | 'cultural' | 'concierto' | 'institucional' | 'otro';
 
 /** Línea de una reserva: copia nombre y precio del momento de la solicitud (snapshot) */
 export interface LineaReserva {

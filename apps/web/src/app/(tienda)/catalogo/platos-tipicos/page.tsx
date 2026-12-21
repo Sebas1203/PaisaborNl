@@ -1,24 +1,22 @@
-// Basado en docs/diseno-stitch/pantallas/men_de_platos_t_picos, con el menú real (src/data):
-// PLATOS (se piden al momento) y ESPECIALES (fin de semana, bajo reserva).
+// Basado en docs/diseno-stitch/pantallas/men_de_platos_t_picos, con la carta real (tabla menu o
+// src/data), agrupada en sus cinco secciones.
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { ItemImage } from '@/components/ItemImage';
-import type { Plato } from '@/data';
+import { platosDeSeccion, SECCIONES_MENU, type Plato } from '@/data';
 import { AddToCartButton } from '@/features/cart/AddToCartButton';
-import { formatDias, formatEUR, IVA_INCLUIDO } from '@/lib/format';
+import { formatEUR, IVA_INCLUIDO, textoDescripcion } from '@/lib/format';
 import { obtenerCatalogo } from '@/services/supabase/catalogo';
 
 export const metadata: Metadata = {
   title: 'Platos típicos colombianos en Ámsterdam | Paisabor',
   description:
-    'Bandeja paisa, bowl montañero, picada y especiales de fin de semana: cocina antioqueña en Ámsterdam. Pide para recoger o recibir en casa.',
+    'La carta de Paisabor: bandeja paisa, sancochos, desayunos, empanadas, picadas, postres y bebidas. Cocina antioqueña en Ámsterdam para recoger o recibir en casa.',
 };
 
 export default async function PlatosTipicosPage() {
   const catalogo = await obtenerCatalogo();
   const platos = catalogo.platos.filter((p) => p.disponible);
-  const especiales = catalogo.especiales.filter((p) => p.disponible);
-  const [destacado, ...resto] = platos;
+  const secciones = SECCIONES_MENU.map((s) => ({ ...s, platos: platosDeSeccion(platos, s.id) })).filter((s) => s.platos.length > 0);
 
   return (
     <>
@@ -43,38 +41,36 @@ export default async function PlatosTipicosPage() {
               </p>
             </div>
           </section>
-          <section className="max-w-7xl mx-auto px-6 lg:px-8 py-16 md:py-24 w-full">
-            <div className="flex flex-col md:flex-row justify-between items-baseline mb-12 border-b border-outline-variant/15 pb-6">
-              <h2 className="font-display font-bold text-3xl md:text-4xl text-primary tracking-tight">Nuestros Platos</h2>
-              <div className="flex gap-4 mt-4 md:mt-0">
-                <span className="font-label text-sm text-on-surface-variant flex items-center gap-1">
-                  <span className="material-symbols-outlined text-base">local_shipping</span> Entrega a domicilio
-                </span>
-                <span className="font-label text-sm text-on-surface-variant flex items-center gap-1">
-                  <span className="material-symbols-outlined text-base">takeout_dining</span> Recogida en tienda
-                </span>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
-              {destacado && <PlatoDestacado plato={destacado} />}
-              {resto.map((plato) => (
-                <PlatoCard key={plato.id} plato={plato} />
-              ))}
-            </div>
-          </section>
-          <section className="max-w-7xl mx-auto px-6 lg:px-8 pb-16 md:pb-24 w-full">
-            <div className="flex flex-col md:flex-row justify-between items-baseline mb-12 border-b border-outline-variant/15 pb-6">
-              <h2 className="font-display font-bold text-3xl md:text-4xl text-primary tracking-tight">
-                Especiales de fin de semana
-              </h2>
-              <span className="mt-4 md:mt-0 font-label text-sm text-on-surface-variant">Solo fines de semana · bajo reserva</span>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
-              {especiales.map((plato) => (
-                <PlatoCard key={plato.id} plato={plato} />
-              ))}
-            </div>
-          </section>
+          {secciones.map((seccion, i) => {
+            const [destacado, ...resto] = seccion.platos;
+            return (
+              <section
+                key={seccion.id}
+                id={seccion.id}
+                className={`max-w-7xl mx-auto px-6 lg:px-8 w-full scroll-mt-28 ${i === 0 ? 'py-16 md:py-24' : 'pb-16 md:pb-24'}`}
+              >
+                <div className="flex flex-col md:flex-row justify-between items-baseline mb-12 border-b border-outline-variant/15 pb-6">
+                  <h2 className="font-display font-bold text-3xl md:text-4xl text-primary tracking-tight">{seccion.nombre}</h2>
+                  {i === 0 && (
+                    <div className="flex gap-4 mt-4 md:mt-0">
+                      <span className="font-label text-sm text-on-surface-variant flex items-center gap-1">
+                        <span className="material-symbols-outlined text-base">local_shipping</span> Entrega a domicilio
+                      </span>
+                      <span className="font-label text-sm text-on-surface-variant flex items-center gap-1">
+                        <span className="material-symbols-outlined text-base">takeout_dining</span> Recogida en tienda
+                      </span>
+                    </div>
+                  )}
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
+                  {i === 0 && destacado ? <PlatoDestacado plato={destacado} /> : destacado && <PlatoCard plato={destacado} />}
+                  {resto.map((plato) => (
+                    <PlatoCard key={plato.id} plato={plato} />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
         </main>
       </div>
     </>
@@ -88,20 +84,6 @@ function Precio({ plato, className }: { plato: Plato; className: string }) {
       {/* precio provisional si precioEstimado */}
       {plato.precioEstimado && <span className="block text-xs font-normal text-on-surface-variant">Precio estimado</span>}
     </span>
-  );
-}
-
-function EtiquetaEspecial({ plato }: { plato: Plato }) {
-  if (!plato.bajoReserva) return null;
-  return (
-    <div className="flex flex-wrap gap-2 mb-4">
-      <span className="px-3 py-1 bg-tertiary-fixed text-on-tertiary-fixed rounded-full font-label text-xs">
-        Solo fines de semana · bajo reserva
-      </span>
-      <span className="px-3 py-1 bg-surface-container-low text-on-surface-variant rounded-full font-label text-xs">
-        {formatDias(plato.dias)}
-      </span>
-    </div>
   );
 }
 
@@ -122,7 +104,7 @@ function PlatoDestacado({ plato }: { plato: Plato }) {
             <h3 className="font-display font-bold text-2xl lg:text-3xl text-primary tracking-tight">{plato.nombre}</h3>
             <Precio plato={plato} className="font-headline font-semibold text-xl text-secondary text-right" />
           </div>
-          {plato.descripcion && <p className="font-body text-on-surface-variant leading-relaxed mb-6">{plato.descripcion}</p>}
+          {textoDescripcion(plato) && <p className="font-body text-on-surface-variant leading-relaxed mb-6">{textoDescripcion(plato)}</p>}
         </div>
         <AddToCartButton
           itemId={plato.id}
@@ -153,25 +135,17 @@ function PlatoCard({ plato }: { plato: Plato }) {
       </div>
       <div className="flex-grow flex flex-col justify-between">
         <div>
-          <EtiquetaEspecial plato={plato} />
           <div className="flex justify-between items-start mb-3 gap-4">
             <h3 className="font-display font-bold text-xl text-primary tracking-tight">{plato.nombre}</h3>
             <Precio plato={plato} className="font-headline font-semibold text-lg text-secondary text-right" />
           </div>
-          {plato.descripcion && (
-            <p className="font-body text-sm text-on-surface-variant leading-relaxed mb-6">{plato.descripcion}</p>
+          {textoDescripcion(plato) && (
+            <p className="font-body text-sm text-on-surface-variant leading-relaxed mb-6">{textoDescripcion(plato)}</p>
           )}
         </div>
-        {plato.bajoReserva ? (
-          // Los especiales se reservan con fecha, no se compran al momento
-          <Link className={`mt-6 ${accion}`} href="/menus">
-            <span className="material-symbols-outlined">event_available</span> Reservar
-          </Link>
-        ) : (
-          <AddToCartButton itemId={plato.id} className={`mt-6 ${accion}`}>
-            <span className="material-symbols-outlined">add</span> Añadir
-          </AddToCartButton>
-        )}
+        <AddToCartButton itemId={plato.id} className={`mt-6 ${accion}`}>
+          <span className="material-symbols-outlined">add</span> Añadir
+        </AddToCartButton>
       </div>
     </article>
   );

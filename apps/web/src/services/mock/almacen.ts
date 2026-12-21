@@ -11,6 +11,7 @@ export const CLAVES = {
   // v2: reservas con varios platos; las del modelo anterior (un menú) se ignoran
   reservas: 'db:reservas-v2',
   menus: 'db:menus-catering',
+  horario: 'db:horario',
   sesion: 'sesion',
 } as const;
 

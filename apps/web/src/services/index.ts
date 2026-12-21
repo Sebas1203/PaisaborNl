@@ -6,9 +6,11 @@ import { SUPABASE_ACTIVO } from '@/config/supabase';
 import { apiReservasService } from './api/reservas';
 import * as activos from './mock';
 import { supabaseAuthService } from './supabase/auth';
+import { supabaseHorarioService } from './supabase/horario';
 import { supabaseInventarioService } from './supabase/inventario';
 
 import type { AuthService } from './auth';
+import type { HorarioService } from './horario';
 import type { InventarioService } from './inventario';
 import type { MenusService } from './menus';
 import type { PedidosService } from './pedidos';
@@ -20,7 +22,8 @@ export const inventarioService: InventarioService = SUPABASE_ACTIVO ? supabaseIn
 // Con la API (NEXT_PUBLIC_API_URL): las solicitudes de catering se guardan en Supabase y envían correos
 export const reservasService: ReservasService = API_ACTIVA ? apiReservasService : activos.reservasService;
 export const menusService: MenusService = activos.menusService;
+export const horarioService: HorarioService = SUPABASE_ACTIVO ? supabaseHorarioService : activos.horarioService;
 
-export type { AuthService, InventarioService, MenusService, PedidosService, ReservasService };
+export type { AuthService, HorarioService, InventarioService, MenusService, PedidosService, ReservasService };
 export type * from './tipos';
 export { ConfirmacionPendiente, ServiceError, mensajeDeError } from './errores';

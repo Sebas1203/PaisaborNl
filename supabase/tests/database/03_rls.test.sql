@@ -33,7 +33,7 @@ select null from public.crear_pedido('[{"tipo": "producto", "slug": "coca-cola",
 select pg_temp.como(null);
 set local role anon;
 select is((select count(*)::int from public.producto), 21, 'anon ve los 21 productos activos y vendibles');
-select is((select count(*)::int from public.menu), 9, 'anon ve los 9 menús activos');
+select is((select count(*)::int from public.menu), 51, 'anon ve los 51 platos activos de la carta');
 select is((select (valor #>> '{}')::numeric from public.configuracion where clave = 'costo_envio_domicilio'), 10::numeric,
   'anon puede leer la configuración pública (envío 10)');
 select throws_ok($$ insert into public.producto (slug, nombre) values ('prueba', 'Prueba') $$, '42501', null,
@@ -46,7 +46,7 @@ update public.menu set estado = 'inactivo' where slug = 'mondongo';
 update public.sede set activa = false;
 set local role anon;
 select is((select count(*)::int from public.producto), 19, 'anon no ve productos inactivos ni no vendibles');
-select is((select count(*)::int from public.menu), 8, 'anon no ve menús inactivos');
+select is((select count(*)::int from public.menu), 50, 'anon no ve menús inactivos (ni Bowl montañero ni Fiambre, que salieron de la carta)');
 select is((select count(*)::int from public.sede), 0, 'anon no ve sedes inactivas');
 reset role;
 

@@ -29,13 +29,13 @@ export const RESERVATION_STATUS_LABELS: Record<ReservationStatus, string> = {
 };
 
 export const TIPO_EVENTO_LABELS: Record<TipoEvento, string> = {
-  corporativo: 'Corporativo',
   cumpleanos: 'Cumpleaños',
+  familiar: 'Reunión familiar',
   boda: 'Boda',
-  privado: 'Privado',
-  comunitario: 'Comunitario',
-  quinceanera: 'Quinceañera',
-  'baby-shower': 'Baby shower / bautizo',
+  corporativo: 'Evento empresarial',
+  cultural: 'Evento cultural',
+  concierto: 'Concierto',
+  institucional: 'Evento institucional',
   otro: 'Otro',
 };
 
@@ -44,9 +44,10 @@ export function formatFechaHora(iso: string): string {
   return new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
-const DIAS: Record<string, string> = { sabado: 'Sábado', domingo: 'Domingo' };
-export const formatDias = (dias: string[] = []) => dias.map((d) => DIAS[d] ?? d).join(' · ');
-
 export function formatFecha(iso: string): string {
   return new Date(`${iso}T12:00:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 }
+
+/** "330 ml · Refresco envasado." — volumen y descripción del ítem, lo que exista */
+export const textoDescripcion = (item: { volumen?: string; descripcion?: string }) =>
+  [item.volumen, item.descripcion].filter(Boolean).join(' · ');
